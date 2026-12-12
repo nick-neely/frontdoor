@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
+import { deflateSync } from "node:zlib";
 
 import contentCollections from "@content-collections/vite";
 import mdx from "@mdx-js/rollup";
@@ -96,6 +98,27 @@ function siteFiles(): Plugin {
       }
     },
     name: "site-files",
+  };
+}
+
+// Keep the original Blender exports available for browsers without streaming decompression.
+function prairieModels(): Plugin {
+  return {
+    apply: "build",
+    generateBundle() {
+      if (this.environment.name !== "client") {
+        return;
+      }
+      for (const name of ["threshold.bin", "farm.glb"]) {
+        const fileName = `prairie/${name}`;
+        this.emitFile({
+          fileName: `${fileName}.deflate`,
+          source: deflateSync(readFileSync(`public/${fileName}`), { level: 9 }),
+          type: "asset",
+        });
+      }
+    },
+    name: "prairie-models",
   };
 }
 
@@ -266,6 +289,7 @@ const config = defineConfig({
     }),
     viteReact(),
     siteFiles(),
+    prairieModels(),
     contentArtifacts(),
   ],
   resolve: { tsconfigPaths: true },

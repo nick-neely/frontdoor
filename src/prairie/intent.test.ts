@@ -7,6 +7,9 @@ import { connectDoor } from "./intent.ts";
 function harness() {
   const box = document.createElement("div");
   const handle = document.createElement("button");
+  Object.defineProperty(handle, "setPointerCapture", {
+    value: vi.fn<(id: number) => void>(),
+  });
   const label = document.createElement("span");
   label.className = "door-invitation";
   label.textContent = "Open the door";
@@ -19,14 +22,28 @@ function harness() {
     preview: vi.fn<(distance: number) => void>(),
     release: vi.fn<() => void>(),
   };
+  const hinge = { ...controls, nudge: vi.fn<() => void>() };
   const prepare = vi
-    .fn<(scene: HTMLElement, signal: AbortSignal) => Promise<typeof controls>>()
+    .fn<
+      (
+        scene: HTMLElement,
+        signal: AbortSignal,
+        ready: (partial: typeof hinge) => void
+      ) => Promise<typeof controls>
+    >()
     .mockResolvedValue(controls);
   const disconnect = connectDoor(box, handle, prepare);
-  return { controls, disconnect, handle, label, prepare };
+  return { controls, disconnect, handle, hinge, label, prepare };
 }
 
 describe("the front door", () => {
+  const finger = {
+    clientX: 170,
+    clientY: 330,
+    isPrimary: true,
+    pointerId: 1,
+    pointerType: "touch",
+  };
   afterEach(() => {
     document.body.replaceChildren();
   });
@@ -43,6 +60,69 @@ describe("the front door", () => {
     disconnect();
   });
 
+  it("does not download the island for a vertical swipe across the print", () => {
+    const { disconnect, handle, prepare } = harness();
+    handle.dispatchEvent(new PointerEvent("pointerdown", finger));
+    handle.dispatchEvent(
+      new PointerEvent("pointermove", { ...finger, clientX: 179, clientY: 248 })
+    );
+    handle.dispatchEvent(new PointerEvent("lostpointercapture", finger));
+    expect(prepare).not.toHaveBeenCalled();
+    disconnect();
+  });
+
+  it("starts preparing on a horizontal swipe and restores the pose at zero", async () => {
+    const { controls, disconnect, handle, prepare } = harness();
+    handle.dispatchEvent(new PointerEvent("pointerdown", finger));
+    handle.dispatchEvent(
+      new PointerEvent("pointermove", { ...finger, clientX: 215 })
+    );
+    expect(prepare).toHaveBeenCalledOnce();
+    await Promise.resolve();
+    handle.dispatchEvent(new PointerEvent("pointermove", finger));
+    handle.dispatchEvent(
+      new PointerEvent("pointermove", { ...finger, clientX: 167, clientY: 341 })
+    );
+    expect(controls.preview.mock.calls).toStrictEqual([[45], [0], [-3]]);
+    handle.dispatchEvent(new PointerEvent("lostpointercapture", finger));
+    expect(controls.release).toHaveBeenCalledOnce();
+    expect(controls.open).not.toHaveBeenCalled();
+    disconnect();
+  });
+
+  it.each(["before", "after"])(
+    "a new grip cancels a tap when loading finishes %s release",
+    async (when) => {
+      const { controls, disconnect, handle, hinge, prepare } = harness();
+      handle.click();
+      prepare.mock.calls[0][2](hinge);
+      handle.dispatchEvent(new PointerEvent("pointerdown", finger));
+      const pull = { ...finger, clientX: 80 };
+      handle.dispatchEvent(new PointerEvent("pointermove", pull));
+      if (when === "before") {
+        await Promise.resolve();
+      }
+      expect(hinge.preview).toHaveBeenLastCalledWith(-90);
+      handle.dispatchEvent(new PointerEvent("pointerup", pull));
+      await Promise.resolve();
+      expect(controls.open).not.toHaveBeenCalled();
+      expect(handle.getAttribute("aria-busy")).toBe("false");
+      disconnect();
+    }
+  );
+
+  it("lets an interrupted swing settle while a new grip stays still", async () => {
+    const { controls, disconnect, handle, hinge, prepare } = harness();
+    handle.click();
+    prepare.mock.calls[0][2](hinge);
+    handle.dispatchEvent(new PointerEvent("pointerdown", finger));
+    await Promise.resolve();
+    expect(hinge.release).toHaveBeenCalledOnce();
+    expect(controls.preview).not.toHaveBeenCalled();
+    expect(controls.open).not.toHaveBeenCalled();
+    disconnect();
+  });
+
   it("remembers a cold tap without opening twice", async () => {
     const { controls, disconnect, handle, label, prepare } = harness();
     handle.click();
@@ -53,6 +133,32 @@ describe("the front door", () => {
     expect(controls.open).toHaveBeenCalledOnce();
     expect(label.textContent).toBe("Open the door");
     expect(handle.getAttribute("aria-busy")).toBe("false");
+    disconnect();
+  });
+
+  it("responds to a tap with the hinge while the island is still loading", async () => {
+    const { controls, disconnect, handle, hinge, prepare } = harness();
+    handle.click();
+    prepare.mock.calls[0][2](hinge);
+    expect(hinge.nudge).toHaveBeenCalledOnce();
+    expect(controls.open).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(controls.open).toHaveBeenCalledOnce();
+    expect(hinge.release).not.toHaveBeenCalled();
+    disconnect();
+  });
+
+  it("settles the hinge on Escape without a late entry", async () => {
+    const { controls, disconnect, handle, hinge, prepare } = harness();
+    handle.focus();
+    prepare.mock.calls[0][2](hinge);
+    expect(hinge.nudge).not.toHaveBeenCalled();
+    handle.click();
+    expect(hinge.nudge).toHaveBeenCalledOnce();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await Promise.resolve();
+    expect(hinge.release).toHaveBeenCalledOnce();
+    expect(controls.open).not.toHaveBeenCalled();
     disconnect();
   });
 

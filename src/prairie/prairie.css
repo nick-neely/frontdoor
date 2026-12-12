@@ -72,7 +72,14 @@
   object-position: 60% 50%;
   object-fit: cover;
   mask-image:
-    linear-gradient(to right, transparent 0%, #0002 18%, black 48%),
+    linear-gradient(
+      to right,
+      transparent 0%,
+      #0002 18%,
+      black 48%,
+      black var(--field-edge, 100%),
+      transparent
+    ),
     linear-gradient(
       to bottom,
       transparent 0%,
@@ -180,7 +187,14 @@
 }
 html:not(.dark) #art {
   mask-image:
-    linear-gradient(to right, transparent 0%, #0001 23%, black 48%),
+    linear-gradient(
+      to right,
+      transparent 0%,
+      #0001 23%,
+      black 48%,
+      black var(--field-edge, 100%),
+      transparent
+    ),
     linear-gradient(
       to bottom,
       transparent 0%,
@@ -188,6 +202,11 @@ html:not(.dark) #art {
       black 79%,
       transparent
     );
+}
+@media (min-width: 1841px) {
+  #art {
+    --field-edge: 93%;
+  }
 }
 #travel,
 #travel .turn {
@@ -313,13 +332,9 @@ body.explore footer {
   }
   #art,
   html:not(.dark) #art {
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      black 10%,
-      black 91%,
-      transparent
-    );
+    mask-image:
+      linear-gradient(to right, transparent, black 6% 94%, transparent),
+      linear-gradient(to bottom, transparent, black 10% 91%, transparent);
   }
   #print {
     left: 53.7%;

@@ -1,16 +1,38 @@
+import crossing from "./crossing.webp";
+import { CAT_DEPTH_SCALE, hingeAngle, previewPose } from "./hinge.ts";
 import { makeStarMap } from "./star-map.js";
 
-async function readModel(path, signal) {
-  const response = await fetch(path, { signal });
+async function readModel(path, signal, priority) {
+  const packed =
+    import.meta.env.PROD && typeof DecompressionStream === "function";
+  const response = await fetch(packed ? `${path}.deflate` : path, {
+    priority,
+    signal,
+  });
   if (!response.ok) {
     throw new Error(`Prairie model unavailable (${response.status})`);
   }
-  return await response.arrayBuffer();
+  if (!packed) {
+    return await response.arrayBuffer();
+  }
+  const bytes = response.body.pipeThrough(new DecompressionStream("deflate"));
+  return await new Response(bytes).arrayBuffer();
+}
+
+async function loadInterior(signal) {
+  try {
+    return await Promise.all([
+      import("./miniature.js"),
+      readModel("/prairie/farm.glb", signal, "low"),
+    ]);
+  } catch {
+    return null;
+  }
 }
 
 // Keep the WebGL and canvas projections in the same coordinate system.
 // The compact Blender export stores millimetres, material and a hinge bit.
-export async function mountDoor(box, signal) {
+export async function mountDoor(box, signal, onHinge) {
   const $ = (q) => box.querySelector(q);
   const scene = $("#scene");
   const sky = $("#sky");
@@ -37,17 +59,16 @@ export async function mountDoor(box, signal) {
     antialias: true,
     preserveDrawingBuffer: true,
   });
-  // Nothing here runs until the visitor reaches for the door. Start all
-  // three requests together so a phone doesn't pay for serial round trips.
-  const [buffer, interior] = await Promise.all([
-    readModel("/prairie/threshold.bin", signal),
-    gl
-      ? Promise.all([
-          import("./miniature.js"),
-          readModel("/prairie/farm.glb", signal),
-        ]).catch(() => null)
-      : null,
-  ]);
+  // The hinge can move before Three and the island arrive. Use a frame
+  // from the crossing behind it until the live camera takes over.
+  const threshold = readModel("/prairie/threshold.bin", signal, "high");
+  const print = gl && !reduced.matches ? new Image() : null;
+  if (print) {
+    print.fetchPriority = "high";
+    print.src = crossing;
+  }
+  const interior = gl ? loadInterior(signal) : null;
+  const buffer = await threshold;
   signal.throwIfAborted();
   const count = new Uint32Array(buffer, 0, 1)[0];
   const packed = new Int16Array(buffer, 4, count * 4);
@@ -99,7 +120,8 @@ void main(){
  float d=p.y+pose.x;
  vec2 q=vec2(p.x-pose.y,p.z-.96)*pose.w;
  vec2 o=vec2(center.x,size.y-center.y);
- gl_Position=vec4((2.*o/size-1.)*d+2.*q/size,d*1.003-.06,d);
+ float scale=mat==4?${CAT_DEPTH_SCALE}:1.;
+ gl_Position=vec4((2.*o/size-1.)*d+2.*q/size,d*1.003-.06/scale,d);
 }`
       )
     );
@@ -109,6 +131,7 @@ void main(){
         gl.FRAGMENT_SHADER,
         `
 precision highp float;
+uniform vec4 pose;
 in vec3 wp,lp;flat in int mat;out vec4 color;
 float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 void main(){
@@ -125,7 +148,11 @@ void main(){
  float spec=pow(max(dot(reflect(-light,n),view),0.),24.);
  b=.28+.47*lit+.25*n.z+.5*edge+.18*r+.68*spec;
  }
- if(mat==4)b=.009+smoothstep(.47,.96,lit)*(.3+r*.48)+.09*edge;
+ if(mat==4){
+ // Catch the last sliver of light against the dark wood.
+ float closing=1.-smoothstep(.31,1.11,pose.z);
+ b=.009+smoothstep(.47,.96,lit)*(.3+r*.48)+edge*(.09+closing*(.38+.3*r)*(.7-.3*n.x));
+ }
  vec3 c=mix(vec3(.038,.021,.012),vec3(1.,.53,.067),clamp(b,0.,1.));
  c+=max(0.,b-1.)*vec3(.6,1.,.68);
  color=vec4(c,1.);
@@ -190,7 +217,7 @@ void main(){
         points.push([
           CX + (F * (x - eyeX)) / (dist + y),
           CY - (F * (z - 0.96)) / (dist + y),
-          y + dist,
+          (y + dist) * (xyz[k + 3] === 4 ? CAT_DEPTH_SCALE : 1),
           xyz[k + 3],
         ]);
       }
@@ -237,16 +264,16 @@ void main(){
     }
   }
   let lens;
+  let parallax = 1;
   function showIsland(dt) {
-    if (!playing) {
+    if (!island) {
       return;
     }
-    isle.hidden = false;
     if (mode === "inside") {
-      journey.hidden = true;
-      hud.hidden = false;
-      scene.classList.add("inWorld");
-      isle.style.clipPath = "none";
+      if (!scene.classList.contains("inWorld")) {
+        scene.classList.add("inWorld");
+        isle.style.clipPath = "none";
+      }
     } else {
       const q = F / dist;
       const frameX = CX - q * eyeX;
@@ -258,11 +285,17 @@ void main(){
         Math.max(0, v - 1)
       );
       isle.style.clipPath = `inset(${crop.map((v) => `${v}px`).join(" ")})`;
+      // Match the still's head-on view on the first live frame. A held drag
+      // then reveals the depth of the path without moving the hinge again.
+      if (parallax < 1) {
+        parallax = reduced.matches ? 1 : min(1, parallax + min(dt, 1 / 30) * 6);
+        request();
+      }
       lens = {
         crop,
         h: H,
         leaving: side === -1,
-        peek: eyeX,
+        peek: eyeX * smooth(parallax),
         w: W,
         x: frameX,
         y: CY,
@@ -314,18 +347,8 @@ void main(){
       (offset, k) => xyz[a + k] + offset + u[k] * s * (1 - t) + v[k] * s * t
     );
   }
-  // Three is a second, optional chunk. Canvas-only devices never fetch it.
-  // A failed GLB or unavailable context leaves the constellation tour intact.
-  if (interior) {
-    try {
-      const [{ createWorld }, farm] = interior;
-      island = await createWorld(isle, xyz, tri, sample, signal, farm);
-    } catch {
-      signal.throwIfAborted();
-    }
-  }
-  const playing = Boolean(island);
-  const drawStars = playing ? null : makeStarMap(ctx, sample, rand, reduced);
+  let drawStars;
+  let loading = true;
   let clock = 0;
   let initial;
   let look = 0;
@@ -383,7 +406,7 @@ void main(){
     CX = W * lerp(narrow ? 0.537 : 0.605, 0.5, zoom);
     CY = H * lerp(0.483, 0.5, zoom);
     eyeX = look * (1 - zoom);
-    angle = 1.11 + opened * 1.14;
+    angle = hingeAngle(opened);
     ctx.clearRect(0, 0, W, H);
     const q = F / dist;
     const frameX = CX - q * eyeX;
@@ -402,7 +425,17 @@ void main(){
     ctx.beginPath();
     ctx.rect(left - 1, top - 1, right - left + 2, bottom - top + 2);
     ctx.clip();
-    if (drawStars) {
+    if (loading && print?.naturalWidth) {
+      // Use the original 1200px projection, independent of the mask's bleed.
+      const scale = H / 1200;
+      ctx.drawImage(
+        print,
+        frameX - (print.naturalWidth * scale) / 2,
+        200 * scale,
+        print.naturalWidth * scale,
+        print.naturalHeight * scale
+      );
+    } else if (drawStars) {
       drawStars(W, H, CX, CY, eyeX, F, dist, pitch, yaw, blend, clock);
     }
     ctx.restore();
@@ -416,7 +449,8 @@ void main(){
       ctx.beginPath();
       ctx.moveTo(left, bottom - 1);
       ctx.lineTo(frameX + q * (0.07 + 0.43 * opened), bottom - 1);
-      ctx.lineTo(frameX + q * (0.06 + 0.43 * opened), H);
+      const rake = min(opened, 0) * 0.6;
+      ctx.lineTo(frameX + q * (0.06 + 0.43 * opened + rake), H);
       ctx.lineTo(left - q * 0.92, H);
       ctx.fill();
       ctx.restore();
@@ -427,8 +461,8 @@ void main(){
       ctx.beginPath();
       ctx.moveTo(frameX - 0.36 * q, bottom);
       ctx.lineTo(frameX - 0.1 * q, bottom);
-      ctx.lineTo(frameX - 0.36 * q, H);
-      ctx.lineTo(frameX - 0.76 * q, H);
+      ctx.lineTo(frameX + (rake - 0.36) * q, H);
+      ctx.lineTo(frameX + (rake - 0.76) * q, H);
       ctx.fill();
       renderDoor();
     }
@@ -437,11 +471,14 @@ void main(){
     art.style.transform = `scale(${1 + 0.72 * zoom})`;
   }
   let doorSettle = 0;
+  let grip;
+  let settleTarget = 0;
   let duration = 3480;
   let endTime = 0;
   let lastTime = 0;
   let settleAngle = 0;
   let settleLook = 0;
+  let startLook = 0;
   let startOpen = 0;
   let startWalk = 0;
   let targetYaw = 0;
@@ -454,7 +491,9 @@ void main(){
     const i = clamp(Math.round(yaw / 0.87) + 1, 0, 2);
     caption.textContent = ["The spiral", "Drag to look around", "The knot"][i];
   }
-  function relax() {
+  function settle(target) {
+    grip = undefined;
+    settleTarget = target;
     doorSettle = performance.now();
     settleAngle = opened;
     settleLook = look;
@@ -462,15 +501,20 @@ void main(){
   }
   function tick(t) {
     raf = 0;
+    if (mode === "idle" && !scene.classList.contains("live")) {
+      return;
+    }
     if (doorSettle && mode === "idle") {
-      const k = reduced.matches ? 1 : smooth((t - doorSettle) / 280);
-      opened = settleAngle * (1 - k);
+      const k = reduced.matches
+        ? 1
+        : smooth((t - doorSettle) / (settleTarget ? 440 : 280));
+      opened = lerp(settleAngle, settleTarget, k);
       look = settleLook * (1 - k);
       if (k < 1) {
         request();
       } else {
         doorSettle = 0;
-        if (!playing) {
+        if (!island && !settleTarget) {
           scene.classList.remove("live");
         }
       }
@@ -483,9 +527,10 @@ void main(){
       opened =
         side === 1
           ? lerp(startOpen, 1, smooth(p / 0.232))
-          : startOpen * smooth(walk / min(0.255, max(0.001, startWalk)));
+          : startOpen * smooth((1 - p) * max(1, startWalk / 0.255));
       clock = side === 1 ? max(0, (walk - 0.55) * 2) : clock;
       if (side === -1) {
+        look = startLook * (1 - smooth(p));
         yaw *= smooth(walk / 0.85);
         pitch *= smooth(walk / 0.85);
       }
@@ -493,8 +538,8 @@ void main(){
         if (side === 1) {
           mode = "inside";
           back.hidden = false;
-          hud.hidden = !playing;
-          journey.hidden = playing;
+          hud.hidden = !island;
+          journey.hidden = Boolean(island);
           back.focus({ preventScroll: true });
           endTime = t + 6900;
           step();
@@ -502,7 +547,7 @@ void main(){
           scene.removeAttribute("style");
           scene.classList.remove("traveling");
           lockOutside(false);
-          if (!playing) {
+          if (!island) {
             scene.classList.remove("live");
           }
           handle.hidden = false;
@@ -515,7 +560,7 @@ void main(){
         }
       }
     }
-    if (mode === "inside" && playing) {
+    if (mode === "inside" && island) {
       if (walk === 1 && !scene.classList.contains("inWorld")) {
         draw();
       }
@@ -538,7 +583,7 @@ void main(){
       }
     }
     draw();
-    if (playing) {
+    if (island) {
       showIsland(dt);
     }
     if (
@@ -552,6 +597,7 @@ void main(){
     if (mode === "traveling") {
       return;
     }
+    grip = undefined;
     doorSettle = 0;
     if (direction === 1) {
       if (island) {
@@ -575,6 +621,7 @@ void main(){
     side = direction;
     mode = "traveling";
     travelStart = performance.now();
+    startLook = look;
     startOpen = opened;
     startWalk = direction === 1 ? 0 : 1;
     duration = direction === 1 ? 3480 : 2350;
@@ -620,6 +667,7 @@ void main(){
     } else if (mode === "traveling" && side === 1) {
       island?.abort();
       side = -1;
+      startLook = look;
       startWalk = walk;
       startOpen = opened;
       duration = Math.max(320, walk * 2100);
@@ -639,7 +687,7 @@ void main(){
   scene.addEventListener(
     "pointerdown",
     (e) => {
-      if (playing || mode !== "inside" || e.button !== 0) {
+      if (island || mode !== "inside" || e.button !== 0) {
         return;
       }
       turn = {
@@ -689,7 +737,7 @@ void main(){
       if (mode !== "inside" || e.altKey || e.ctrlKey || e.metaKey) {
         return;
       }
-      if (playing && island.key(e)) {
+      if (island && island.key(e)) {
         e.preventDefault();
         return;
       }
@@ -744,31 +792,77 @@ void main(){
     },
     { once: true }
   );
-  draw();
-  if (island) {
-    island.start();
-    showIsland(0);
-  }
-  return {
+  const controls = {
+    nudge() {
+      if (reduced.matches) {
+        return;
+      }
+      scene.classList.add("live");
+      settle(max(opened, 0.52));
+    },
     open() {
       if (mode === "idle") {
         go(1);
       }
     },
     preview(distance) {
-      if (mode !== "idle" || !distance) {
+      if (mode !== "idle") {
+        return;
+      }
+      grip ??= { look, opened };
+      const next = previewPose(grip, distance, box.clientWidth);
+      if (opened === next.opened && look === next.look && !doorSettle) {
         return;
       }
       doorSettle = 0;
       scene.classList.add("live");
-      opened = clamp(distance / (0.26 * W), -0.7, 1);
-      look = opened * 0.126;
+      ({ opened, look } = next);
       request();
     },
     release() {
       if (mode === "idle") {
-        relax();
+        settle(0);
       }
     },
   };
+  async function prepareHinge() {
+    try {
+      await print.decode();
+    } catch {
+      // The original print stays visible until the island is ready.
+      return;
+    }
+    if (loading && !signal.aborted) {
+      onHinge(controls);
+    }
+  }
+  if (print) {
+    void prepareHinge();
+  }
+
+  const assets = await interior;
+  signal.throwIfAborted();
+  if (assets) {
+    try {
+      const [{ createWorld }, farm] = assets;
+      island = await createWorld(isle, xyz, tri, sample, signal, farm);
+    } catch {
+      signal.throwIfAborted();
+    }
+  }
+  loading = false;
+  if (island) {
+    island.start();
+    if (look) {
+      parallax = 0;
+    }
+    // Warm the first frame behind the print so a later grab won't stall.
+    draw();
+    showIsland(0);
+    isle.hidden = false;
+  } else {
+    drawStars = makeStarMap(ctx, sample, rand, reduced);
+    request();
+  }
+  return controls;
 }

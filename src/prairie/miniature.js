@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 import { makeApproach } from "./approach.js";
 import { createMeadow } from "./meadow.js";
@@ -55,7 +56,9 @@ const put = (parent, o, x, y, z) => {
 const group = (parent, x = 0, y = 0, z = 0) =>
   put(parent, new T.Group(), x, y, z);
 const boxGeo = new T.BoxGeometry(1, 1, 1);
-const ballGeo = new T.IcosahedronGeometry(1, 1);
+const ballGeo = mergeVertices(
+  new T.IcosahedronGeometry(1, 1).deleteAttribute("uv")
+);
 function mesh(p, geo, m, x, y, z) {
   return put(p, new T.Mesh(geo, mat(m)), x, y, z);
 }
@@ -96,7 +99,7 @@ function rod(p, a, b, r, m, n = 6) {
   return c;
 }
 // Bake static colored geometry into two draw calls per assembly.
-function batch(parent) {
+function batch(parent, side = T.DoubleSide) {
   parent.updateWorldMatrix(true, true);
   const inverse = parent.matrixWorld.clone().invert();
   for (const em of [false, true]) {
@@ -145,13 +148,12 @@ function batch(parent) {
     geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
     geo.setAttribute("color", new T.Float32BufferAttribute(col, 3));
     geo.setIndex(index);
-    geo.computeVertexNormals();
     const m = em
-      ? new T.MeshBasicMaterial({ side: T.DoubleSide, vertexColors: true })
+      ? new T.MeshBasicMaterial({ side, vertexColors: true })
       : new T.MeshStandardMaterial({
           flatShading: true,
           roughness: 0.91,
-          side: T.DoubleSide,
+          side,
           vertexColors: true,
         });
     mesh(parent, geo, m, 0, 0, 0).userData.fixed = true;
@@ -445,7 +447,7 @@ function land(parent) {
       5
     );
   }
-  batch(cliff);
+  batch(cliff, T.FrontSide);
   const bottom = group(parent);
   for (let i = 0; i < 85; i += 1) {
     const a = TAU * rand();
@@ -465,7 +467,7 @@ function land(parent) {
     o.scale.y = 2.1;
     o.rotation.z = rand() * 0.48;
   }
-  batch(bottom);
+  batch(bottom, T.FrontSide);
   // Narrow meandering path, porch to the two outbuildings.
   const path = (a, b, amount, count) => {
     for (let i = 0; i < count; i += 1) {
@@ -620,7 +622,7 @@ function land(parent) {
       );
     }
   }
-  batch(model);
+  batch(model, T.FrontSide);
   // Wind bends the tips of each blade independently in the vertex shader.
   const grass = [];
   const tones = [];
@@ -724,7 +726,7 @@ function windmill(parent) {
     box(tower, 0, 6.23 + a * 0.34, -2.29, 0.102, 0.046, 1.06, gold);
   }
   ball(tower, 0, 6.22, -0.013, 0.32, 0.36, 0.56, 0x4e_35_23);
-  batch(tower);
+  batch(tower, T.FrontSide);
   shade(root, 0, 0, 3.42, 3.42);
   const rotor = group(root, 0, 6.21, 0.91);
   ring(rotor, 0, 0, 0, 1.23, 0.035, 0x56_30_13);
@@ -806,7 +808,7 @@ function observatory(parent) {
   box(base, 0, 1.218, 1.83, 0.345, 0.358, 0.045, gold);
   cyl(base, 0, 2.4, 0, 1.91, 0.115, dark, 1.9, 48);
   ring(base, 0, 2.43, 0, 1.9, 0.03, gold, true);
-  batch(base);
+  batch(base, T.FrontSide);
   const halves = [];
   for (const side of [-1, 1]) {
     const half = group(root, 0, 2.49, 0);
@@ -845,7 +847,7 @@ function observatory(parent) {
   for (let j = 0; j < 5; j += 1) {
     ring(scope, 0, 0, -1.13 + j * 0.385, 0.277, 0.027, edge);
   }
-  batch(scope);
+  batch(scope, T.FrontSide);
   glow(scope, 0, 0, 1.825, 1.28, 0.81);
   const lightBeam = mesh(
     scope,
@@ -1460,7 +1462,19 @@ function chimes(signal) {
     },
   };
 }
+async function nextTask() {
+  // oxlint-disable-next-line promise/avoid-new -- Safari exposes the timer only as a callback.
+  return await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
 export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
+  // Let the browser paint the hinge and handle cancellation between builds.
+  async function yieldToInput() {
+    await (globalThis.scheduler?.yield?.() ?? nextTask());
+    signal.throwIfAborted();
+  }
   const gltf = await new GLTFLoader().parseAsync(farm, "");
   signal.throwIfAborted();
   seed = 3411;
@@ -1545,10 +1559,14 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
   );
   const rim = put(world, new T.DirectionalLight(0xff_b0_3f, 3.24), 6, 7, -11);
   world.add(new T.HemisphereLight(0xff_ed_db, 0x98_50_1e, 1.18));
+  await yieldToInput();
   const grass = land(ground);
+  await yieldToInput();
   const wind = windmill(ground);
   const obs = observatory(ground);
+  await yieldToInput();
   const rail = addRail(ground);
+  await yieldToInput();
   const meadow = createMeadow(ground, rail, {
     ball,
     batch,
@@ -1560,6 +1578,7 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
     yAt,
   });
   const swarm = motes(ground);
+  await yieldToInput();
   const shapes = skyAnimals(world, sample, reduce);
   const pen = starlight(shapes, signal);
   const sound = chimes(signal);
@@ -1844,13 +1863,17 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
   );
   focus.addEventListener("click", act, { signal });
   function resize() {
-    w = innerWidth;
-    h = innerHeight;
-    ratio = min(
+    const density = min(
       devicePixelRatio || 1,
       1.6,
-      sqrt((software ? 532_000 : 1_560_000) / (w * h))
+      sqrt((software ? 532_000 : 1_560_000) / (innerWidth * innerHeight))
     );
+    if (w === innerWidth && h === innerHeight && ratio === density) {
+      return;
+    }
+    w = innerWidth;
+    h = innerHeight;
+    ratio = density;
     aspect = w / h;
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
@@ -2108,6 +2131,13 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
   }
   const touches = new Map();
   let pinch = null;
+  let redraw = false;
+  function requestRedraw() {
+    if (reduce.matches && !redraw) {
+      redraw = true;
+      canvas.dispatchEvent(new Event("motionchange"));
+    }
+  }
   function down(e) {
     if (!cur && e.pointerType === "touch") {
       touches.set(e.pointerId, [e.clientX, e.clientY]);
@@ -2151,9 +2181,7 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
         0.51,
         1.41
       );
-      if (reduce.matches) {
-        update(0, 1);
-      }
+      requestRedraw();
       return;
     }
     if (!drag) {
@@ -2208,9 +2236,7 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
     drag.x = e.clientX;
     drag.y = e.clientY;
     drag.t = e.timeStamp;
-    if (reduce.matches) {
-      update(0, 1);
-    }
+    requestRedraw();
   }
   function up(e) {
     touches.delete(e.pointerId);
@@ -2274,9 +2300,7 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
       }
       e.preventDefault();
       zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.53, 1.43);
-      if (reduce.matches) {
-        update(0, 1);
-      }
+      requestRedraw();
     },
     { passive: false, signal }
   );
@@ -2349,6 +2373,7 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
   }
   function frame(dt, enter, portal) {
     if (
+      redraw ||
       !frozen ||
       !started ||
       enter < 1 ||
@@ -2356,6 +2381,7 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
       innerWidth !== w ||
       innerHeight !== h
     ) {
+      redraw = false;
       update(reduce.matches ? 0 : dt, enter, portal);
     }
     if (enter === 1 && !started) {
@@ -2392,6 +2418,8 @@ export async function createWorld(canvas, xyz, tri, sample, signal, farm) {
   );
   motion.addEventListener("change", reflectMotion, { signal });
   reflectMotion();
+  await renderer.compileAsync(world, camera);
+  signal.throwIfAborted();
   return {
     abort() {
       drag = null;
