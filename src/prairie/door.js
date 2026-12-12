@@ -3,20 +3,25 @@ import { CAT_DEPTH_SCALE, hingeAngle, previewPose } from "./hinge.ts";
 import { makeStarMap } from "./star-map.js";
 
 async function readModel(path, signal, priority) {
-  const packed =
-    import.meta.env.PROD && typeof DecompressionStream === "function";
-  const response = await fetch(packed ? `${path}.deflate` : path, {
-    priority,
-    signal,
-  });
-  if (!response.ok) {
-    throw new Error(`Prairie model unavailable (${response.status})`);
+  async function download(url) {
+    const response = await fetch(url, { priority, signal });
+    if (!response.ok) {
+      throw new Error(`Prairie model unavailable (${response.status})`);
+    }
+    return response;
   }
-  if (!packed) {
-    return await response.arrayBuffer();
+  if (import.meta.env.PROD && typeof DecompressionStream === "function") {
+    try {
+      const packed = await download(`${path}.deflate`);
+      const bytes = packed.body.pipeThrough(new DecompressionStream("deflate"));
+      return await new Response(bytes).arrayBuffer();
+    } catch {
+      // A missing or damaged compressed copy can still use the original.
+      signal.throwIfAborted();
+    }
   }
-  const bytes = response.body.pipeThrough(new DecompressionStream("deflate"));
-  return await new Response(bytes).arrayBuffer();
+  const original = await download(path);
+  return await original.arrayBuffer();
 }
 
 async function loadInterior(signal) {

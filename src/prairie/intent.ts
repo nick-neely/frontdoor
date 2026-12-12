@@ -17,6 +17,8 @@ const loadDoor: Prepare = async (box, signal, onHinge) => {
   return await mountDoor(box, signal, onHinge);
 };
 
+const dragThreshold = 8;
+
 /**
  * Start the import only on interest, but remember a tap or drag made before
  * the code arrives. Escape, moving focus away and leaving Home cancel that
@@ -38,6 +40,7 @@ export function connectDoor(
   let drag:
     | {
         id: number;
+        moved: boolean;
         start: number;
         y: number;
         distance?: number;
@@ -156,6 +159,7 @@ export function connectDoor(
       handle.setPointerCapture(event.pointerId);
       drag = {
         id: event.pointerId,
+        moved: false,
         start: event.clientX,
         y: event.clientY,
       };
@@ -169,9 +173,10 @@ export function connectDoor(
         return;
       }
       const distance = event.clientX - drag.start;
+      const vertical = Math.abs(event.clientY - drag.y);
+      drag.moved ||= Math.max(Math.abs(distance), vertical) >= dragThreshold;
       if (event.pointerType === "touch" && drag.distance === undefined) {
-        const vertical = Math.abs(event.clientY - drag.y);
-        if (Math.max(Math.abs(distance), vertical) < 8) {
+        if (!drag.moved) {
           return;
         }
         if (vertical > Math.abs(distance)) {
@@ -179,6 +184,9 @@ export function connectDoor(
           return;
         }
         void warm();
+      }
+      if (distance === 0 && drag.distance === undefined) {
+        return;
       }
       drag.distance = distance;
       (door ?? hinge)?.preview(distance);
@@ -192,10 +200,15 @@ export function connectDoor(
         return;
       }
       const distance = event.clientX - drag.start;
+      const tap =
+        !drag.moved &&
+        Math.max(Math.abs(distance), Math.abs(event.clientY - drag.y)) <
+          dragThreshold;
+      const previewed = drag.distance !== undefined;
       drag = undefined;
-      if (Math.abs(distance) < 8 || distance > box.clientWidth * 0.057) {
+      if (tap || distance > box.clientWidth * 0.057) {
         activate();
-      } else {
+      } else if (previewed) {
         (door ?? hinge)?.release();
       }
     },

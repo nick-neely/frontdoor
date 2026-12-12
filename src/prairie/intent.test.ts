@@ -123,6 +123,42 @@ describe("the front door", () => {
     disconnect();
   });
 
+  it.each(["touch", "mouse"])(
+    "does not turn a %s drag back to its origin into another tap",
+    async (pointerType) => {
+      const { controls, disconnect, handle, hinge, prepare } = harness();
+      const grip = { ...finger, pointerType };
+      handle.click();
+      prepare.mock.calls[0][2](hinge);
+      handle.dispatchEvent(new PointerEvent("pointerdown", grip));
+      handle.dispatchEvent(
+        new PointerEvent("pointermove", { ...grip, clientX: 80 })
+      );
+      handle.dispatchEvent(new PointerEvent("pointermove", grip));
+      handle.dispatchEvent(new PointerEvent("pointerup", grip));
+      await Promise.resolve();
+      expect(hinge.preview).toHaveBeenLastCalledWith(0);
+      expect(hinge.nudge).toHaveBeenCalledOnce();
+      expect(controls.open).not.toHaveBeenCalled();
+      disconnect();
+    }
+  );
+
+  it("leaves the returning hinge alone during a vertical mouse move", async () => {
+    const { controls, disconnect, handle, hinge, prepare } = harness();
+    const mouse = { ...finger, pointerType: "mouse" };
+    const below = { ...mouse, clientY: mouse.clientY + 15 };
+    handle.click();
+    prepare.mock.calls[0][2](hinge);
+    handle.dispatchEvent(new PointerEvent("pointerdown", mouse));
+    handle.dispatchEvent(new PointerEvent("pointermove", below));
+    await Promise.resolve();
+    expect(hinge.preview).not.toHaveBeenCalled();
+    handle.dispatchEvent(new PointerEvent("pointerup", below));
+    expect(controls.open).not.toHaveBeenCalled();
+    disconnect();
+  });
+
   it("remembers a cold tap without opening twice", async () => {
     const { controls, disconnect, handle, label, prepare } = harness();
     handle.click();
