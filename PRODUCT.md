@@ -8,23 +8,15 @@ web
 
 ## Users
 
-Four audiences arrive here, in priority order. Engineering leaders and product teams evaluating Nick for modernization or workflow software. Software consultants and independent developers interested in practical AI-assisted development. Founders evaluating custom product development. Secondarily, recruiters and peers arriving from LinkedIn or X who want the fuller picture.
-
-They arrive with one of two questions: can this person solve my problem, or is this person worth following. Both must be answerable within two clicks of the home page.
+People come here to meet Nick, read something he wrote, or see how he works. Some arrive from a Post and want the next one. Others want his setup, a Project, his work history or a way to get in touch.
 
 ## Product Purpose
 
-nickneely.dev is the canonical hub for Nick Neely's personal brand. It consolidates a footprint currently scattered across LinkedIn, X, GitHub, Neely Solutions, and several product domains into one place that search engines and humans converge on.
-
-Success means an engineering leader can find the proof and reach out, a peer can find the writing and subscribe, and neither has to wonder which Nick Neely they found. The consulting funnel itself lives at Neely Solutions, where consulting is contracted through Nick's LLC; this site shows the person and routes buyers there (ADR-0004).
+nickneely.dev is Nick Neely’s personal site. Introduce him first. Give readers a direct path to his writing and contact details. Leave a small world behind the front door for anyone curious enough to look.
 
 ## Positioning
 
-Nick Neely is a product-minded software consultant who turns messy business and engineering workflows into maintainable products, then shares the practical AI-assisted patterns behind how they are built.
-
-Short form: maintainable software for messy workflows.
-
-The differentiator is the intersection, not any single part: quantified consulting outcomes, plus firsthand AI-assisted development, plus shipped developer tools. The site's job is to make that intersection legible instead of reading as three competing identities.
+Nick is a software engineer in Iowa exploring how far he can push the autonomy of coding agents while still understanding the systems he builds. He writes about the work in the first person. Readers can find documented outcomes on Work and Projects. Consulting engagements go through Neely Solutions (ADR-0004).
 
 ## Operating Context
 
@@ -43,7 +35,7 @@ The differentiator is the intersection, not any single part: quantified consulti
 
 ## Brand Commitments
 
-The voice is direct, confident, and technically credible, with personality. Not corporate, not a design-engineer showcase.
+Write the way Nick would explain a decision to another engineer. Use concrete details and leave room for what he is still figuring out.
 
 Numbers are real or absent. The quantified outcomes on this site are verbatim from documented work and are never rounded, embellished, or invented for effect. Client names appear only with written sign-off.
 

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 
+import { SiteHeading } from "@/components/site-heading.tsx";
 import {
   Popover,
   PopoverContent,
@@ -594,8 +595,7 @@ const sectionHeading =
 const stackSectionId = "the-default-stack";
 
 /** The spec sheet's row label, used by the closer and by the preview above it. */
-const stackLabel =
-  "font-mono text-[13px] tracking-[0.18em] text-muted-foreground uppercase";
+const stackLabel = "font-display text-lg font-medium";
 
 /*
  * The jump row's labels are shorter than the headings they point at: "AI"
@@ -631,14 +631,11 @@ export const Route = createFileRoute("/uses")({
 function UsesPage() {
   return (
     <main className="flex-1" id="main-content">
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
-        <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-          Uses
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-          The tools I actually work in. The software half is checked into a Nix
-          flake, so this is what my machines get rebuilt from rather than what I
-          remember using.
+      <div className="site-page">
+        <SiteHeading title="Uses" />
+        <p className="site-lead">
+          What’s on my desk and what’s running on it. I keep my setup in a Nix
+          flake so I can take it with me from one machine to the next.
         </p>
 
         <StackPreview />
@@ -648,7 +645,7 @@ function UsesPage() {
             {jumpTargets.map((target, index) => (
               <li className="flex items-center gap-x-3" key={target.href}>
                 <a
-                  className="link-underline font-mono text-[13px] text-muted-foreground hover:text-foreground"
+                  className="link-underline text-base text-muted-foreground hover:text-foreground"
                   href={target.href}
                 >
                   {target.label}
@@ -690,7 +687,7 @@ function UsesPage() {
 
                   return (
                     <div className="py-6 first:pt-0 last:pb-0" key={row.item}>
-                      <dt className="flex items-center gap-2.5 font-mono text-[13px]">
+                      <dt className="flex items-center gap-2.5 font-semibold">
                         {hasLogo ? <VendoredMark mark={logo} /> : null}
                         {row.item}
                       </dt>
@@ -709,17 +706,17 @@ function UsesPage() {
           <h2 className={sectionHeading} id={stackSectionId}>
             The default stack
           </h2>
-          <p className="mt-5 max-w-2xl font-mono text-[13px] text-muted-foreground">
+          <p className="mt-5 max-w-2xl text-base text-muted-foreground">
             Every name opens a line on why that one.
           </p>
-          <dl className="mt-8 max-w-2xl divide-y rounded-2xl border bg-card px-6 py-1 sm:px-8 sm:py-2">
+          <dl className="mt-8 max-w-2xl divide-y border-y">
             {stack.map((row) => (
               <div
                 className="grid gap-x-6 gap-y-2 py-5 sm:grid-cols-[9rem_1fr]"
                 key={row.label}
               >
                 <dt className={stackLabel}>{row.label}</dt>
-                <dd className="flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[13px]">
+                <dd className="flex flex-wrap items-center gap-x-5 gap-y-3 text-base">
                   {row.items.map((item) => (
                     <StackName item={item} key={item.name} />
                   ))}
@@ -757,7 +754,7 @@ function StackPreview() {
     <div className="mt-10 max-w-2xl border-y py-7">
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[9rem_1fr] sm:gap-y-6">
         <dt className={stackLabel}>Start with</dt>
-        <dd className="flex flex-wrap items-center gap-x-4 gap-y-3 font-mono text-[15px]">
+        <dd className="flex flex-wrap items-center gap-x-4 gap-y-3 font-medium">
           {tracks.map((item, index) => (
             <Fragment key={item.name}>
               {index === 0 ? null : (
@@ -777,7 +774,7 @@ function StackPreview() {
 
         <dt className={`${stackLabel} mt-6 sm:mt-0`}>Under it</dt>
         <dd>
-          <p className="font-mono text-[13px] leading-6 text-muted-foreground">
+          <p className="text-base leading-6 text-muted-foreground">
             {restRows.map((row, index) => (
               <Fragment key={row.label}>
                 <span className="whitespace-nowrap">
@@ -796,7 +793,7 @@ function StackPreview() {
             ))}
           </p>
           <a
-            className="link-underline-resting mt-5 inline-block font-mono text-[13px]"
+            className="link-underline-resting mt-5 inline-block text-base"
             href={`#${stackSectionId}`}
           >
             The default stack, all {stack.length} rows
@@ -889,7 +886,7 @@ function StackNameBody({ item }: { item: StackItem }) {
         </PopoverDescription>
         {href === undefined ? null : (
           <a
-            className="link-underline-resting self-start font-mono text-[13px]"
+            className="link-underline-resting self-start text-base"
             href={href}
             rel="noreferrer"
           >

@@ -8,7 +8,7 @@ const contactEmail = "contact@nickneely.dev";
 export const siteConfig = {
   contactEmail,
   description:
-    "Nick Neely is a product-minded software consultant who turns messy business and engineering workflows into maintainable software.",
+    "Nick Neely is a software engineer in Iowa exploring how much work he can hand to coding agents while still understanding the systems he builds.",
   icon: {
     manifest: [
       { path: "/brand/frontdoor-app-icon-192.png", sizes: "192x192" },
@@ -33,34 +33,12 @@ export const siteConfig = {
     x: "https://x.com/nickneely00",
   },
   locale: "en_US",
-  mark: {
-    dark: {
-      src: "/brand/frontdoor-mark-dark.png",
-      src2x: "/brand/frontdoor-mark-dark@2x.png",
-    },
-    light: {
-      src: "/brand/frontdoor-mark-light.png",
-      src2x: "/brand/frontdoor-mark-light@2x.png",
-    },
-  },
   name: "Nick Neely",
   navigation: [
-    { href: "/", label: "Home" },
-    { href: "/work", label: "Work" },
-    { href: "/projects", label: "Projects" },
     { href: "/writing", label: "Writing" },
+    { href: "/about", label: "About" },
+    { href: "/uses", label: "Uses" },
   ],
-  /**
-   * The Now Line: what Nick is building, where he consults, and where he
-   * lives. It is always rendered, so every field here is required to be true
-   * right now rather than aspirational.
-   */
-  now: {
-    building: "tendnote",
-    buildingUrl: "https://tendnote.com",
-    consulting: "Lean TECHniques",
-    location: "Iowa",
-  },
   origin: "https://nickneely.dev",
   professionalIdentity: {
     addressCountry: "US",
@@ -69,13 +47,12 @@ export const siteConfig = {
   /** Installed-application name. Keep it short enough to sit under an icon. */
   shortName: "Nick Neely",
   socialImage: {
-    alt: "Nick Neely. Maintainable software for messy workflows. Open the front door.",
+    alt: "Hey, I’m Nick. An Iowa software engineer explores working with coding agents. A cat watches a glowing doorway in a field at dusk.",
     height: 630,
     path: "/social-card.png",
     type: "image/png",
     width: 1200,
   },
-  tagline: "Maintainable software for messy workflows.",
   /** Browser UI colour before a reader picks a theme. Dark is the default. */
   themeColor: themeColors.dark,
   themeColors,

@@ -1,0 +1,704 @@
+/* The print and the projection share a centre and a height. They stay aligned
+   as the page goes from a portrait phone to a wide desktop. */
+.prairie-home {
+  width: 100%;
+  max-width: 1840px;
+  margin-inline: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(50vw, 920px);
+}
+.prairie-home .intro {
+  z-index: 1;
+  position: relative;
+  padding: 45px 0 70px 6%;
+  width: 44%;
+}
+.intro h1 {
+  font: 520 clamp(56px, 7vw, 126px)/1 var(--font-display);
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.intro em {
+  font-weight: 520;
+  color: var(--signal);
+}
+.intro p {
+  max-width: 33ch;
+  margin-top: 26px;
+  font-size: clamp(19px, 1.75vw, 32px);
+  line-height: 1.48;
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+.prairie-links {
+  display: flex;
+  align-items: center;
+  margin-top: 32px;
+  gap: 34px;
+  font-size: clamp(17px, 1.4vw, 24px);
+}
+.prairie-links a {
+  pointer-events: auto;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: #a06b1b;
+}
+.prairie-links a:hover {
+  color: var(--signal);
+  text-decoration-color: currentColor;
+}
+#box {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 73%;
+  height: 100%;
+}
+#scene {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  isolation: isolate;
+  overflow: hidden;
+}
+#art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 60% 50%;
+  object-fit: cover;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #0002 18%, black 48%),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 13%,
+      black 84%,
+      transparent
+    );
+  mask-composite: intersect;
+}
+#print {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  top: 0;
+  left: 60.5%;
+  transform: translateX(-50%);
+}
+#scene canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#scene:not(.live) canvas,
+#scene.live #print {
+  visibility: hidden;
+}
+#box button {
+  cursor: pointer;
+}
+#box button:focus-visible {
+  outline: 2px solid #ffb94c;
+  outline-offset: 3px;
+}
+#box #handle {
+  position: absolute;
+  inset: 7% 10% 5% 30%;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  color: #fff1d9;
+  background: none;
+}
+#box #handle:active {
+  cursor: grabbing;
+}
+#box #handle:focus-visible {
+  outline: none;
+}
+#handle:focus-visible > span {
+  outline: 2px solid var(--signal);
+  outline-offset: 5px;
+}
+#handle > span {
+  position: absolute;
+  bottom: 4%;
+  left: 1%;
+  font: 550 clamp(24px, 2vw, 36px)/1 var(--font-hand);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  transform: rotate(-8deg);
+  text-shadow:
+    0 1px 2px #0e0b08,
+    1px 2px 4px #0e0b08;
+}
+#handle svg {
+  width: clamp(42px, 5vw, 85px);
+  stroke: #ffe6b3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (scripting: none) {
+  #handle {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #handle svg {
+    transition: transform 0.26s ease-out;
+  }
+  #handle:is(:hover, :focus-visible) svg {
+    transform: translate(5px, -3px);
+  }
+  #handle[aria-busy="true"] svg {
+    transform: translate(9px, -6px);
+  }
+}
+@media (min-width: 761px) {
+  html:not(.dark) #box #handle {
+    color: #361c06;
+  }
+  html:not(.dark) #handle > span {
+    text-shadow:
+      0 0 3px white,
+      0 0 8px #f8f7f3,
+      0 0 10px #f8f7f3;
+  }
+  html:not(.dark) #handle svg {
+    stroke: #5c3408;
+    filter: drop-shadow(0 0 1px white);
+  }
+}
+html:not(.dark) #art {
+  mask-image:
+    linear-gradient(to right, transparent 0%, #0001 23%, black 48%),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      black 18%,
+      black 79%,
+      transparent
+    );
+}
+#travel,
+#travel .turn {
+  display: flex;
+  align-items: center;
+}
+#travel button {
+  background: none;
+}
+#travel {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  justify-content: center;
+  color: #ffedcb;
+}
+#travel button {
+  pointer-events: auto;
+}
+#back {
+  position: absolute;
+  top: 22px;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  padding: 7px;
+  text-shadow: 0 1px 3px black;
+}
+#journey {
+  position: absolute;
+  bottom: 26px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 16px;
+}
+#travel svg {
+  width: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+#journey .turn {
+  padding: 10px;
+}
+#travel:not([open]),
+#handle[hidden] {
+  display: none;
+}
+#scene.traveling {
+  position: fixed;
+  inset: auto;
+  z-index: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#scene.traveling:active {
+  cursor: grabbing;
+}
+body.explore {
+  overflow: hidden;
+}
+body.explore header,
+body.explore .intro,
+body.explore footer {
+  opacity: var(--outside, 1);
+}
+
+@media (max-width: 950px) {
+  .prairie-home .intro {
+    width: 45%;
+  }
+  .intro p {
+    font-size: 18px;
+  }
+  .prairie-home {
+    min-height: 58vw;
+  }
+  #box {
+    width: 72%;
+  }
+  .prairie-links {
+    gap: 18px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .prairie-home {
+    flex-direction: column;
+    align-items: start;
+    min-height: unset;
+  }
+  .prairie-home .intro {
+    padding: 34px 6% 0;
+    width: 100%;
+  }
+  .intro p {
+    max-width: 44ch;
+    margin-top: 18px;
+    font-size: clamp(18px, 4.5vw, 22px);
+  }
+  .intro h1 {
+    font-size: clamp(48px, 13vw, 85px);
+  }
+  .prairie-links {
+    margin-top: 22px;
+    gap: 24px;
+    font-size: 16px;
+  }
+  #box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.21;
+    height: auto;
+    margin-top: 19px;
+  }
+  #art,
+  html:not(.dark) #art {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 10%,
+      black 91%,
+      transparent
+    );
+  }
+  #print {
+    left: 53.7%;
+  }
+  #box #handle {
+    inset: 4% 4% 6% 10%;
+  }
+  #handle > span {
+    bottom: 5%;
+    left: 0;
+    font-size: 23px;
+  }
+  #handle svg {
+    width: 45px;
+  }
+  #journey {
+    gap: 6px;
+    font-size: 14px;
+    bottom: 12px;
+  }
+  #back {
+    top: 14px;
+    left: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .prairie-home .intro {
+    padding-top: 20px;
+  }
+}
+#isle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  pointer-events: none;
+}
+#scene.inWorld #isle {
+  pointer-events: auto;
+}
+#isle:active {
+  cursor: grabbing;
+}
+#journey[hidden],
+#isle[hidden],
+#hud[hidden],
+#focus[hidden],
+#overview[hidden] {
+  display: none;
+}
+#hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px 27px;
+  background:
+    linear-gradient(
+      to top,
+      #0e0b08f5,
+      rgba(14, 11, 8, 0.71) 8%,
+      transparent 23%
+    ),
+    linear-gradient(to bottom, #0e0b08a6, transparent 13%);
+  z-index: 1;
+}
+#actions,
+#tools,
+#line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+#actions button {
+  padding: 9px 0;
+  text-shadow: 0 2px 6px #241100;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+#actions button[aria-pressed="true"] {
+  color: #ffc15b;
+  box-shadow: inset 0 -1px currentColor;
+}
+#tools {
+  position: absolute;
+  right: 26px;
+  top: 22px;
+  gap: 15px;
+}
+#tools button,
+#line {
+  padding: 7px;
+  font-size: 15px;
+}
+#tools button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#tools button[hidden] {
+  display: none;
+}
+#travel #tools svg {
+  width: 19px;
+}
+#listen[aria-pressed="true"] svg {
+  color: #ffbc42;
+}
+#listen[aria-pressed="false"] path:last-child {
+  display: none;
+}
+#line {
+  gap: 20px;
+  font: 500 14px/1.3 var(--font-sans);
+  color: #efdebf;
+}
+#focus {
+  font-weight: 700;
+  color: #ffbd4c;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#back,
+#tools {
+  font-weight: 600;
+}
+#back {
+  z-index: 3;
+}
+#tools button:focus-visible,
+#back:focus-visible,
+#actions button:focus-visible,
+#focus:focus-visible {
+  outline-color: #ffa621;
+}
+#travel button:hover {
+  color: #ffb94c;
+}
+#scene.traveling.inWorld {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+}
+@media (max-width: 690px) {
+  #tools {
+    right: 8px;
+    gap: 3px;
+    top: 12px;
+  }
+  #tools button {
+    font-size: 14px;
+  }
+  #back {
+    font-size: 14px;
+    left: 7px;
+    gap: 5px;
+    top: 12px;
+  }
+  #hud {
+    padding: 0 8px 18px;
+    gap: 2px;
+  }
+  #actions {
+    gap: clamp(9px, 4vw, 19px);
+  }
+  #actions button {
+    font-size: 15px;
+  }
+  #line {
+    font-size: 14px;
+    text-align: center;
+    gap: 8px;
+    flex-direction: column;
+    padding: 3px;
+  }
+  #listen span {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #travel #tools svg {
+    width: 22px;
+  }
+}
+@media (max-width: 355px) {
+  #actions {
+    gap: 11px;
+  }
+  #actions button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 450px) {
+  #tools,
+  #back {
+    top: 5px;
+  }
+  #hud {
+    padding-bottom: 6px;
+  }
+  #message {
+    display: none;
+  }
+}
+#verbs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+#verbs button:not([hidden]) {
+  min-height: 34px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #ffca68;
+  line-height: 1.35;
+  font-size: inherit;
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #eea51c91;
+}
+#verbs button:hover {
+  color: #fff4d9;
+}
+#message {
+  text-shadow: 0 1px 4px #0e0b08;
+}
+#notice {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  color: #fff3ce;
+  text-shadow: 0 1px 6px black;
+  font-size: 15px;
+  font-weight: 660;
+  white-space: nowrap;
+}
+#noteText {
+  padding: 5px 10px;
+  background: #1d1209eb;
+  border-radius: 4px;
+}
+#travel #gust svg {
+  width: 21px;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+#hud {
+  gap: 2px;
+  padding-bottom: 20px;
+}
+#line {
+  font-size: 15px;
+  padding: 0 4px;
+}
+@media (max-width: 690px) {
+  #hud {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    background:
+      linear-gradient(
+        to top,
+        #0e0b08fa,
+        rgba(14, 11, 8, 0.71) 11%,
+        transparent 26%
+      ),
+      linear-gradient(to bottom, #0e0b0899, transparent 14%);
+  }
+  #line {
+    gap: 3px;
+    font-size: 14px;
+  }
+  #actions {
+    width: 100%;
+    max-width: 450px;
+    gap: 0;
+    justify-content: space-evenly;
+  }
+  #actions button {
+    font-size: clamp(12.5px, 3.65vw, 16px);
+    letter-spacing: -0.02em;
+  }
+  #verbs {
+    gap: 14px;
+  }
+  #verbs button:not([hidden]) {
+    min-height: 36px;
+  }
+}
+@media (max-width: 350px) {
+  #tools button {
+    padding: 7px 5px;
+  }
+  #back {
+    gap: 2px;
+    font-size: 13px;
+  }
+  #verbs {
+    gap: 10px;
+  }
+}
+@media (max-height: 480px) {
+  #hud {
+    padding-bottom: 7px;
+  }
+  #actions button {
+    padding: 5px 0;
+  }
+  #line {
+    flex-direction: row;
+  }
+  #message {
+    display: none;
+  }
+}
+#scene canvas[hidden],
+#travel [hidden] {
+  display: none;
+}
+#travel #back,
+#travel #tools {
+  padding-top: env(safe-area-inset-top);
+}
+#travel {
+  font-family: var(--font-sans);
+  color-scheme: dark;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  background: transparent;
+}
+#travel::backdrop {
+  background: transparent;
+}
+#journey {
+  z-index: 1;
+}
+#scene.traveling #print {
+  visibility: hidden;
+}
+
+html:has(.prairie-home) {
+  scrollbar-gutter: auto;
+}
+#travel > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Keep the whole invitation in view on wide, shallow laptop displays. */
+@media (min-width: 951px) and (min-aspect-ratio: 5/3) {
+  .site-header:has(+ .prairie-home) {
+    height: clamp(72px, 10svh, 96px);
+  }
+
+  .prairie-home {
+    min-height: clamp(min(42vw, 773px), calc(90svh - 60px), min(50vw, 920px));
+  }
+
+  .prairie-home ~ .site-footer {
+    padding-block: 12px;
+  }
+}

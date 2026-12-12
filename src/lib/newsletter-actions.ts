@@ -15,9 +15,7 @@ import {
  * The two RPC endpoints the newsletter needs, and the whole boundary between
  * the capture block and Resend.
  *
- * `newsletter.server.ts` is imported at the top of this module, which is safe
- * for the same reason `src/routes/index.tsx` can import
- * `github-activity.server.ts`: TanStack Start compiles the handler bodies out
+ * TanStack Start compiles the handler bodies out
  * of the client build and the imports they alone used go with them. The
  * `.server` suffix is the backstop - the build refuses to put such a module in
  * the client graph at all - so the Resend SDK, the API key, and the signing

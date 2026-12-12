@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { buttonVariants } from "@/components/ui/button.tsx";
 import {
   createGraph,
   createSeoHead,
@@ -8,11 +7,10 @@ import {
   pageTitle,
 } from "@/lib/seo.ts";
 import { siteConfig } from "@/lib/site-config.ts";
-import { cn } from "@/lib/utils.ts";
 
 const contactAddress = siteConfig.contactEmail;
 const description =
-  "Contact Nick Neely about product engineering, workflow software, practical AI-assisted development, or a software consulting Engagement.";
+  "Get in touch with Nick Neely by email to talk about a Post, coding agents, or something you’re building.";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
@@ -35,73 +33,78 @@ export const Route = createFileRoute("/contact")({
 function ContactPage() {
   return (
     <main className="flex-1" id="main-content">
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
-        <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-          Contact
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-          Tell me what you&apos;re trying to change, what makes the current
-          workflow difficult, and what a useful outcome would look like.
-        </p>
-
-        <section aria-labelledby="email" className="mt-16 max-w-2xl">
-          <h2
-            className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
-            id="email"
-          >
-            Email Nick
-          </h2>
-          <div className="mt-5 space-y-5 leading-7 text-muted-foreground">
-            <p>
-              Email is the direct route for questions about product engineering,
-              modernizing workflow software, AI-assisted development, a Role, or
-              something you are building. Useful first messages include the
-              people affected, the system or process in place today, the
-              constraint that matters most, and any deadline that is real. You
-              do not need a polished brief before reaching out.
-            </p>
-            <p>
-              This address reaches Nick directly. It is not a support queue,
-              mailing list signup, or automated intake form. Please do not send
-              passwords, access keys, private customer data, medical
-              information, or other sensitive material in an introductory
-              message. We can agree on an appropriate way to exchange project
-              material if a conversation needs it.
-            </p>
-          </div>
+      <div className="site-page">
+        <h1 className="site-title">Say hello</h1>
+        <p className="site-lead">
+          I’d love to hear what you’re building. You can reach me directly at{" "}
           <a
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "mt-8 h-11 px-6 text-base"
-            )}
+            className="link-underline-resting text-foreground"
             href={siteConfig.links.contact}
           >
             {contactAddress}
           </a>
-        </section>
-
-        <section aria-labelledby="consulting" className="mt-16 max-w-2xl">
+          .
+        </p>
+        <div className="mt-8 space-y-5 leading-8 text-muted-foreground">
+          <p>
+            If you’re writing about a{" "}
+            <Link
+              className="link-underline-resting text-foreground"
+              to="/writing"
+            >
+              Post
+            </Link>
+            , send me the bit that got you thinking. I’m especially interested
+            in where you’ve found coding agents useful and where you still
+            prefer to do the work yourself.
+          </p>
+          <p>
+            A few lines are plenty. Please leave out passwords, private customer
+            data, and anything else sensitive. If we need to look at something
+            together, we can figure out how to share it safely.
+          </p>
+        </div>
+        <section aria-labelledby="elsewhere" className="mt-14">
           <h2
-            className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
-            id="consulting"
+            className="font-display text-3xl font-medium tracking-tight"
+            id="elsewhere"
           >
-            Consulting
+            Elsewhere
           </h2>
-          <p className="mt-5 leading-7 text-muted-foreground">
-            Consulting Engagements are contracted through{" "}
+          <p className="mt-5 leading-8 text-muted-foreground">
+            I’m also on{" "}
             <a
-              className="link-underline text-foreground"
-              href={siteConfig.links.neelySolutions}
+              className="link-underline-resting text-foreground"
+              href={siteConfig.links.github}
               rel="noreferrer"
             >
-              Neely Solutions
+              GitHub
             </a>
-            . Nickneely.dev remains the canonical record of my Roles, Projects,
-            technical perspective, and documented Proof Points. Start with the{" "}
-            <Link className="link-underline text-foreground" to="/work">
-              work page
-            </Link>{" "}
-            if you need evidence before beginning a conversation.
+            ,{" "}
+            <a
+              className="link-underline-resting text-foreground"
+              href={siteConfig.links.linkedin}
+              rel="noreferrer"
+            >
+              LinkedIn
+            </a>
+            , and{" "}
+            <a
+              className="link-underline-resting text-foreground"
+              href={siteConfig.links.x}
+              rel="noreferrer"
+            >
+              X
+            </a>
+            . If you’d like to chat about work, you can{" "}
+            <Link
+              className="link-underline-resting text-foreground"
+              to="/work"
+              hash="talk-to-me"
+            >
+              book a conversation
+            </Link>
+            .
           </p>
         </section>
       </div>

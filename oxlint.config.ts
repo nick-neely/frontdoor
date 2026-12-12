@@ -62,6 +62,36 @@ export default defineConfig({
   ],
   overrides: [
     {
+      // These browser-only JavaScript modules implement the WebGL renderer.
+      // Keep the React boundary, gesture controller and simulation in strict
+      // TypeScript. The renderer uses packed buffers, local coordinate names
+      // and per-frame loops that don't follow React component conventions.
+      env: { browser: true },
+      files: ["src/prairie/*.js"],
+      rules: {
+        "anti-slop/no-runtime-typeof": "off",
+        "anti-slop/no-shape-in-symbol-names": "off",
+        complexity: "off",
+        "no-bitwise": "off",
+        "no-multi-assign": "off",
+        "no-nested-ternary": "off",
+        "no-shadow": "off",
+        "no-undef": "error",
+        "oxc/approx-constant": "off",
+        "prefer-destructuring": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "unicorn/no-array-for-each": "off",
+        "unicorn/no-nested-ternary": "off",
+        "unicorn/numeric-separators-style": "off",
+      },
+    },
+    {
       files: ["src/routes/**/*.tsx"],
       rules: {
         "no-use-before-define": "off",
