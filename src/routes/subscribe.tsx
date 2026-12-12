@@ -159,10 +159,8 @@ function SubscribePage() {
 
   return (
     <main className="flex-1" id="main-content">
-      <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-          The newsletter
-        </h1>
+      <section className="site-page">
+        <h1 className="site-title">The newsletter</h1>
         {state === "idle" ? <Pitch /> : <Confirmation state={state} />}
       </section>
     </main>

@@ -1,6 +1,6 @@
-<img width="1200" height="630" alt="04-architectural-threshold" src="https://github.com/user-attachments/assets/589da4a9-a303-464e-90a2-e874e2caa716" />
+![Nick Neely’s front door in an Iowa field](public/social-card.png)
 
-The personal site of Nick Neely: consulting, shipped projects, and writing on product engineering, practical AI-assisted development, and building in public.
+Nick Neely’s personal site. The home page introduces Nick and his work with coding agents. An optional door leads to a small, autonomous prairie.
 
 Live at [nickneely.dev](https://nickneely.dev).
 
@@ -9,6 +9,7 @@ Live at [nickneely.dev](https://nickneely.dev).
 - TanStack Start and React 19
 - Nitro production output, deployed on Vercel with DNS at Cloudflare
 - Tailwind CSS 4, shadcn/ui on Base UI
+- A responsive print and a lazy-loaded Three.js scene on Home, with a Canvas 2D alternative
 - MDX writing indexed by content-collections
 - Resend for the newsletter, with no subscriber state stored here
 - TypeScript, Vitest, and Ultracite with type-aware Oxlint and Oxfmt
@@ -22,7 +23,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000`. Copy `.env.example` to `.env` when working on the newsletter or the home page's activity line; every variable is optional until the feature that needs it runs.
+Open `http://localhost:3000`. Copy `.env.example` to `.env` when working on newsletter delivery. The site and the entire prairie work without credentials.
 
 ## Commands
 
@@ -47,6 +48,8 @@ pnpm validate   # Run every CI and pre-push gate
 | --- | --- |
 | `content/writing` | Posts as MDX. Frontmatter owns the slug, Pillar, and date. |
 | `content/projects` | Optional detail page per Project, prose and pictures only. |
+| `src/prairie` | The print, input controller, island renderer and firefly simulation. |
+| [`assets/prairie`](assets/prairie/README.md) | Editable Blender scenes and export instructions. |
 | `src/routes` | File-based routes and route-level metadata. |
 | `src/lib` | Content pipeline, SEO, feeds, newsletter, and the schemas behind them. |
 | `src/components` | Shared UI, including what a Post's prose renders through. |
@@ -58,7 +61,7 @@ A few things the layout does not show:
 
 - `src/lib/projects.ts` is the single source of a Project's kind, status, year, and links, so a detail page carries nothing but prose and pictures. A Post's and a Project's pictures sit beside the MDX file in `content/<collection>/<slug>/` and are written as ordinary relative Markdown images.
 - `src/lib/site-config.ts` is the single seam for public identity and canonical origin. `robots.txt` and `manifest.json` are generated from it, so nothing under `public/` restates it.
-- A module ending in `.server.ts` never reaches the client bundle. That split is what keeps private repository names, Resend credentials, and signing keys off the browser.
+- A module ending in `.server.ts` never reaches the client bundle. That split is what keeps Resend credentials and signing keys off the browser.
 - TanStack Router generates `src/routeTree.gen.ts`. Do not edit it by hand.
 
 ## Working here

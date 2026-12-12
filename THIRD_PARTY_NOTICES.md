@@ -8,11 +8,13 @@ The repository's MIT license applies to the original TanStack Start Template cod
 
 - [`qq15725/modern-screenshot`](https://github.com/qq15725/modern-screenshot) supplies the UMD browser capture bundle included within each Impeccable skill installation at `scripts/modern-screenshot.umd.js`. It is distributed under the MIT license in `third_party/licenses/modern-screenshot-LICENSE`.
 
-- [`ateliertriay/bricolage`](https://github.com/ateliertriay/bricolage) supplies the static `assets/fonts/BricolageGrotesque-Bold.ttf`, used only by Satori when it renders a Post's social card at build time. It is distributed under the SIL Open Font License 1.1 in `third_party/licenses/bricolage-grotesque-OFL.txt`. The site itself serves the variable web font from `@fontsource-variable/bricolage-grotesque`; Satori cannot read variable or `woff2` faces, which is why a static `.ttf` is vendored alongside it.
+- [`ateliertriay/bricolage`](https://github.com/ateliertriay/bricolage) supplies the static `assets/fonts/BricolageGrotesque-Bold.ttf`, used only by Satori when it renders a Post's social card at build time. It is distributed under the SIL Open Font License 1.1 in `third_party/licenses/bricolage-grotesque-OFL.txt`. The reading surface uses Petrona. The static typeface remains for the Post and Project image renderer.
 
 - [`JetBrains/JetBrainsMono`](https://github.com/JetBrains/JetBrainsMono) supplies the static `assets/fonts/JetBrainsMono-Regular.ttf`, used for the same reason and in the same place. It is distributed under the SIL Open Font License 1.1 in `third_party/licenses/jetbrains-mono-OFL.txt`.
 
-- [`paper-design/shaders`](https://github.com/paper-design/shaders) supplies `@paper-design/shaders-react`, the WebGL dither rendered inside the home page's opened front door. Unlike everything above it is an npm dependency rather than vendored source, but its code is redistributed minified in the site's client bundle, so its Apache License 2.0 terms apply to that artifact: the license is preserved in `third_party/licenses/paper-shaders-LICENSE` and its required attribution in `third_party/licenses/paper-shaders-NOTICE`.
+- [Three.js](https://github.com/mrdoob/three.js) supplies the renderer and glTF loader for the optional prairie. Its MIT license is preserved in `third_party/licenses/three-LICENSE`. The bundled polygon triangulator [earcut](https://github.com/mapbox/earcut) has its own ISC license in `third_party/licenses/earcut-LICENSE`.
+
+- The installed Fontsource packages provide the Latin web fonts for Petrona, Caveat, Hanken Grotesk and JetBrains Mono. Each package includes its SIL Open Font License.
 
 - Most of the tool logos in `public/logos/` were retrieved from [`pheralb/svgl`](https://github.com/pheralb/svgl). svgl distributes logo files it does not own; each mark remains the trademark of its owner and is not covered by this repository's MIT license. They appear only on `/uses`, where each one sits beside the name of the tool it belongs to, and they identify those tools rather than implying any affiliation with or endorsement by their owners.
 
@@ -56,7 +58,7 @@ The repository's MIT license applies to the original TanStack Start Template cod
 
 - The three employer marks in the timeline on `/work` are not tool logos and did not come from svgl. Each one identifies the employer whose Role it sits beside and implies no affiliation with or endorsement by its owner beyond the employment that row describes.
 
-  - Lean TECHniques' compact LT mark is drawn inline in `src/components/lean-techniques-mark.tsx`, traced from the company's official wordmark and painted in `currentColor` so it follows the surrounding text in both themes. It also appears in the home page's Now Line. It remains the trademark of Lean TECHniques.
+  - Lean TECHniques' compact LT mark is drawn inline in `src/components/lean-techniques-mark.tsx`, traced from the company's official wordmark and painted in `currentColor` so it follows the surrounding text in both themes. It remains the trademark of Lean TECHniques.
 
   - `neely-solutions.svg` and `neely-solutions-dark.svg` sit here for locality rather than because they are third-party: Neely Solutions is Nick's own brand, and the two files are the marks that brand's own site serves from its `public/logo-dark.svg` and `public/logo-light.svg`. Those originals are named for their ink; the vendored copies carry this repository's naming, which is named for the ground, so the pair swaps the same way every other pair in `public/logos/` does. The artwork is unmodified. The only edit is the `<title>` and `aria-label`, which in the originals still carried the filename of the raster the artwork was traced from.
 

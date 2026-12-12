@@ -31,11 +31,9 @@ export const Route = createFileRoute("/privacy")({
 function PrivacyPage() {
   return (
     <main className="flex-1" id="main-content">
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
-        <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-          Privacy
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
+      <div className="site-page">
+        <h1 className="site-title">Privacy</h1>
+        <p className="site-lead">
           This site is deliberately small in what it collects. It has no user
           accounts, advertising trackers, or database of visitors.
         </p>

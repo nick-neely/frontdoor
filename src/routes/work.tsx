@@ -33,8 +33,8 @@ const contactAddress = siteConfig.contactEmail;
  * An employer's mark, in one of the two forms it exists in here: an inline SVG
  * that follows the surrounding text colour, or a vendored file with a second
  * cut only where dark grounds need one. The shared shape lives in
- * `vendored-mark.tsx`; its component case exists because Lean TECHniques'
- * mark was already vendored as a component for the home page's Now Line.
+ * `vendored-mark.tsx`; its component case lets the Lean TECHniques mark
+ * inherit the text colour.
  */
 type EmployerMark = VendoredMarkSource;
 
@@ -254,14 +254,11 @@ function RoleEntry({ role }: { role: Role }) {
 function WorkPage() {
   return (
     <main className="flex-1" id="main-content">
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
-        <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-          Work
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-          Where I&apos;ve worked, what each role measurably changed, and how I
-          work. Every figure on this page is verbatim from the work it came out
-          of.
+      <div className="site-page max-w-3xl">
+        <h1 className="site-title">Work</h1>
+        <p className="site-lead">
+          I started out at the front desk of a hearing clinic in Ottumwa, Iowa.
+          I ended up building software for the same office.
         </p>
 
         {/* The router, first and quiet. A reader who came here to buy

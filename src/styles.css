@@ -2,20 +2,39 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/*
- * Fonts are latin-only on purpose. The Fontsource *variable* packages ship one
- * stylesheet per axis covering every subset, not one stylesheet per subset, so
- * importing them would emit `@font-face` blocks for cyrillic, greek, and
- * vietnamese and copy their `.woff2` files into the bundle. Declaring the latin
- * faces here against the packaged files keeps the build to exactly the three
- * files the site can render.
- */
+/* Only ship the Latin faces. Fontsource’s variable stylesheets include every subset. */
 @font-face {
-  font-family: "Bricolage Grotesque Variable";
+  font-family: "Petrona Variable";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2")
+  font-weight: 100 900;
+  src: url("@fontsource-variable/petrona/files/petrona-latin-wght-normal.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Petrona Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/petrona/files/petrona-latin-wght-italic.woff2")
+    format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Caveat Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2")
     format("woff2-variations");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
@@ -51,12 +70,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --font-display:
-    "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+@theme static {
+  --font-display: "Petrona Variable", Georgia, serif;
+  --font-hand: "Caveat Variable", cursive;
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme inline {
   /* shadcn generates `font-heading`; the site's display face is opt-in. */
   --font-heading: var(--font-sans);
   --color-signal: var(--signal);
@@ -105,42 +127,43 @@
  * rendering of signal amber: `#F5A524` reaches only 1.9:1 on this background,
  * so the token darkens to 4.6:1 and stays safe for underlines, focus rings,
  * status dots, and code. The brand amber itself is constant and lives in the
- * door mark, which is a graphic rather than a text colour.
+ * site mark, which is a graphic rather than a text colour.
  */
 :root {
   color-scheme: light;
-  --background: oklch(0.975 0.005 85);
-  --foreground: oklch(0.19 0.012 60);
+  --background: #f8f7f3;
+  --foreground: #251a11;
   --card: oklch(0.993 0.003 85);
-  --card-foreground: oklch(0.19 0.012 60);
+  --card-foreground: #251a11;
   --popover: oklch(0.993 0.003 85);
-  --popover-foreground: oklch(0.19 0.012 60);
-  --primary: oklch(0.19 0.012 60);
+  --popover-foreground: #251a11;
+  --primary: #251a11;
   --primary-foreground: oklch(0.985 0.004 85);
   --secondary: oklch(0.955 0.006 85);
-  --secondary-foreground: oklch(0.19 0.012 60);
+  --secondary-foreground: #251a11;
   --muted: oklch(0.955 0.006 85);
-  --muted-foreground: oklch(0.48 0.018 70);
+  --muted-foreground: #5f4c3d;
+  --quiet: #6c5846;
   --accent: oklch(0.955 0.006 85);
-  --accent-foreground: oklch(0.19 0.012 60);
+  --accent-foreground: #251a11;
   --destructive: oklch(0.505 0.199 27.325);
-  --border: oklch(0.895 0.008 85);
+  --border: #dacdbd;
   --input: oklch(0.875 0.008 85);
   --signal: oklch(0.555 0.128 60);
   --ring: var(--signal);
   --chart-1: oklch(0.555 0.128 60);
   --chart-2: oklch(0.62 0.09 62);
-  --chart-3: oklch(0.48 0.018 70);
+  --chart-3: #5f4c3d;
   --chart-4: oklch(0.68 0.05 75);
   --chart-5: oklch(0.35 0.015 70);
   --radius: 0.625rem;
   --sidebar: oklch(0.955 0.006 85);
-  --sidebar-foreground: oklch(0.19 0.012 60);
-  --sidebar-primary: oklch(0.19 0.012 60);
+  --sidebar-foreground: #251a11;
+  --sidebar-primary: #251a11;
   --sidebar-primary-foreground: oklch(0.985 0.004 85);
-  --sidebar-accent: oklch(0.975 0.005 85);
-  --sidebar-accent-foreground: oklch(0.19 0.012 60);
-  --sidebar-border: oklch(0.895 0.008 85);
+  --sidebar-accent: #f8f7f3;
+  --sidebar-accent-foreground: #251a11;
+  --sidebar-border: #dacdbd;
   --sidebar-ring: var(--signal);
   --selection: var(--signal);
   --selection-foreground: var(--background);
@@ -182,37 +205,38 @@
  */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.152 0.009 75);
-  --foreground: oklch(0.96 0.006 85);
+  --background: #0e0b08;
+  --foreground: #f8f7f3;
   --card: oklch(0.188 0.009 75);
-  --card-foreground: oklch(0.96 0.006 85);
+  --card-foreground: #f8f7f3;
   --popover: oklch(0.188 0.009 75);
-  --popover-foreground: oklch(0.96 0.006 85);
+  --popover-foreground: #f8f7f3;
   --primary: oklch(0.93 0.006 85);
   --primary-foreground: oklch(0.17 0.009 75);
   --secondary: oklch(0.245 0.009 75);
-  --secondary-foreground: oklch(0.96 0.006 85);
+  --secondary-foreground: #f8f7f3;
   --muted: oklch(0.245 0.009 75);
-  --muted-foreground: oklch(0.72 0.014 82);
+  --muted-foreground: #d8cfc2;
+  --quiet: #c1b5a2;
   --accent: oklch(0.245 0.009 75);
-  --accent-foreground: oklch(0.96 0.006 85);
+  --accent-foreground: #f8f7f3;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.272 0.009 75);
+  --border: #413426;
   --input: oklch(0.32 0.009 75);
-  --signal: oklch(0.7819 0.1585 72.33);
+  --signal: #f5a524;
   --ring: var(--signal);
   --chart-1: oklch(0.7819 0.1585 72.33);
   --chart-2: oklch(0.66 0.11 65);
-  --chart-3: oklch(0.72 0.014 82);
+  --chart-3: #d8cfc2;
   --chart-4: oklch(0.55 0.06 75);
   --chart-5: oklch(0.42 0.02 75);
   --sidebar: oklch(0.188 0.009 75);
-  --sidebar-foreground: oklch(0.96 0.006 85);
+  --sidebar-foreground: #f8f7f3;
   --sidebar-primary: oklch(0.93 0.006 85);
   --sidebar-primary-foreground: oklch(0.17 0.009 75);
   --sidebar-accent: oklch(0.245 0.009 75);
-  --sidebar-accent-foreground: oklch(0.96 0.006 85);
-  --sidebar-border: oklch(0.272 0.009 75);
+  --sidebar-accent-foreground: #f8f7f3;
+  --sidebar-border: #413426;
   --sidebar-ring: var(--signal);
   --selection: var(--signal);
   --selection-foreground: var(--background);
@@ -278,11 +302,7 @@
     color: var(--selection-foreground);
   }
 
-  /*
-   * The page scrollbar is a square thumb, like the block cursor, with the
-   * door's amber hinge leaking along the inner edge. Firefox cannot draw
-   * that hinge, so it gets a thin coloured bar from the same tokens.
-   */
+  /* Firefox uses the native thin scrollbar. */
   @supports (-moz-appearance: none) {
     html {
       scrollbar-color: var(--scrollbar-thumb) var(--background);
@@ -378,9 +398,192 @@
 }
 
 @layer components {
+  .site-header,
+  .site-footer {
+    width: min(88%, 1840px * 0.88);
+    margin-inline: auto;
+  }
+
+  .site-header,
+  .site-name,
+  .site-hello,
+  .site-header nav,
+  .site-footer-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .site-header {
+    height: clamp(80px, 8vw, 128px);
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-name {
+    font: 650 clamp(29px, 2.8vw, 42px)/1 var(--font-hand);
+    gap: 10px;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .site-name svg {
+    width: 1em;
+    height: 1.2em;
+    color: var(--foreground);
+  }
+
+  .site-header nav {
+    gap: clamp(20px, 3vw, 52px);
+    font-size: clamp(16px, 1.3vw, 21px);
+    font-weight: 530;
+  }
+
+  .site-hello {
+    gap: 9px;
+  }
+
+  .site-hello svg {
+    color: var(--signal);
+  }
+
+  .site-footer {
+    color: var(--quiet);
+    font-size: 15px;
+    padding-block: 20px;
+    line-height: 2.4;
+  }
+
+  .site-footer-row {
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  .site-footer-more {
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    padding-block: 12px;
+  }
+
+  .prairie-home ~ .site-footer .site-footer-more {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .site-header a:hover,
+    .site-footer a:hover {
+      color: var(--signal);
+    }
+  }
+
+  @media (max-width: 950px) {
+    .site-header nav {
+      font-size: 15px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .site-header {
+      height: 73px;
+    }
+    .site-name {
+      font-size: 27px;
+      gap: 7px;
+    }
+    .site-header nav {
+      gap: 17px;
+    }
+    .site-hello {
+      display: none;
+    }
+    .site-footer {
+      font-size: 14px;
+      padding-block: 15px;
+    }
+    .site-footer-row {
+      column-gap: 16px;
+    }
+  }
+
+  @media (max-width: 365px) {
+    .site-header nav,
+    .site-footer {
+      font-size: 13px;
+      column-gap: 12px;
+    }
+    .site-name {
+      font-size: 23px;
+    }
+    .site-footer-row {
+      column-gap: 12px;
+    }
+  }
+
+  .site-page {
+    width: 88%;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 6vw, 6.5rem) clamp(5rem, 10vw, 9rem);
+    font-size: 1.125rem;
+  }
+
+  .site-page p {
+    text-wrap: pretty;
+  }
+
+  .site-title {
+    font: 520 clamp(3rem, 6vw, 5rem)/1.04 var(--font-display);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  .site-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .site-heading svg {
+    width: clamp(4.75rem, 15vw, 8rem);
+    color: var(--signal);
+  }
+
+  /* These marks respond once, only when the reader points at the drawing. */
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .site-heading svg path {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition:
+        transform 420ms ease-out,
+        opacity 420ms ease-out;
+    }
+
+    .site-heading svg:hover .night-star {
+      transform: translate(13px, -4px) rotate(90deg);
+    }
+
+    .site-heading svg:hover .bookmark {
+      transform: translateY(-6px) rotate(8deg);
+    }
+
+    .site-heading svg:hover .coffee-steam {
+      transform: translate(3px, -6px);
+      opacity: 0.4;
+    }
+  }
+
+  .site-lead {
+    margin-top: 1.5rem;
+    max-width: 42rem;
+    color: var(--muted-foreground);
+    font-size: clamp(1.2rem, 2vw, 1.4rem);
+    line-height: 1.5;
+    letter-spacing: -0.015em;
+  }
+
   /*
-   * The site's one hover affordance: an amber rule that draws left to right in
-   * 120ms. Used by navigation, the footer, and prose links. `data-status` is
+   * An amber rule draws left to right in 120ms for navigation and prose links. `data-status` is
    * what TanStack Router puts on an active `Link`, so an active route keeps the
    * rule drawn.
    */
@@ -445,545 +648,6 @@
         100% 1.5px,
         100% 1px;
       color: var(--signal);
-    }
-  }
-
-  /*
-   * The front door: the hero's block cursor, which is also the door in the
-   * site mark. Sized in `em` throughout, so it scales with whatever display
-   * size the poster line resolves to and stays a cap-height block. `--signal`
-   * is the brand amber exactly in dark and the darkened light-theme rendering
-   * of it in light, which is what keeps the block readable on both grounds.
-   */
-  .front-door {
-    /*
-     * The room behind the door. Darker than the ground in either theme,
-     * because a doorway is a hole and a hole is not a panel. Kept local to the
-     * component rather than added to the theme blocks: nothing else on the
-     * site has an opinion about what is behind a door.
-     */
-    --front-door-room: oklch(0.26 0.014 70);
-    display: inline-flex;
-    /*
-     * A stacking context of its own, so the portal can be ordered behind the
-     * button without `z-index: -1` sending it behind the page ground. The
-     * button carries the `perspective` that makes its own children a sealed
-     * 3D scene, which is why the portal cannot simply live inside it.
-     */
-    isolation: isolate;
-    /*
-     * What makes this the containing block for the portal and the caption. The
-     * portal takes the door's exact footprint from it; the caption takes the
-     * door's right edge.
-     */
-    position: relative;
-  }
-
-  .dark .front-door {
-    --front-door-room: oklch(0.07 0.006 75);
-  }
-
-  /*
-   * The perspective belongs on the leaf's own parent. `perspective` reaches
-   * direct children only, so declaring it on `.front-door` - one level further
-   * out - left the leaf rotating in an orthographic projection, and a flat
-   * `rotateY` is arithmetically a horizontal scale. That is why the door used
-   * to read as a panel sliding shut rather than a door swinging open.
-   *
-   * The focal length is stated in `em` like every other measure here, which is
-   * the only way the foreshortening survives the type scale: a fixed 500px
-   * against a 23rem poster is a wide-angle lens, and the same 500px against
-   * the 5rem mobile cursor is very nearly no lens at all. At 1.4em it is 2.8x
-   * the door's own width at every size, so the door opens identically on a
-   * phone and on a 1440.
-   */
-  .front-door-button {
-    display: inline-block;
-    height: 0.72em;
-    perspective: 1.4em;
-    position: relative;
-    width: 0.5em;
-    /* Above the portal, because an open door stands in front of its doorway. */
-    z-index: 1;
-  }
-
-  /*
-   * While the door is open the button no longer owns its whole footprint: the
-   * portal underneath it is a link, and a reader has to be able to reach it.
-   * Only the leaf stays clickable, which leaves exactly the affordance the
-   * metaphor asks for - click the door to shut it, click through the doorway
-   * to go where it leads. Keyboard focus is untouched by `pointer-events`, so
-   * the button remains its own tab stop either way.
-   */
-  .front-door-button[aria-expanded="true"] {
-    pointer-events: none;
-  }
-
-  /*
-   * The doorway, pinned to the closed cursor's exact footprint. Absolutely
-   * positioned inside a button that is already sized in `em`, so the hole
-   * costs no layout whether it is visible or not and opening the door cannot
-   * move a letter of the poster. The amber is the light of the room leaking
-   * out along the hinge: a hard rim at the very edge, then a soft falloff
-   * across the opening.
-   */
-  .front-door-aperture {
-    background-color: var(--front-door-room);
-    background-image:
-      linear-gradient(to right, var(--signal) 0 5%, transparent 5%),
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--signal) 42%, transparent),
-        transparent 60%
-      );
-    inset: 0;
-    opacity: 0;
-    position: absolute;
-  }
-
-  /*
-   * With the portal mounted the room's dark ground moves onto the portal,
-   * which sits under the button and is where the dither has to be drawn. What
-   * is left here is the jamb: the hard amber rim and the soft falloff, still
-   * painted over the dither because they are the light on the frame rather
-   * than something inside the room.
-   */
-  .front-door:has(.front-door-portal) .front-door-aperture {
-    background-color: transparent;
-  }
-
-  .front-door-leaf {
-    background-color: var(--signal);
-    display: block;
-    height: 100%;
-    /* The exception to the rule above: the leaf is the door's own hit area. */
-    pointer-events: auto;
-    /* Its own containing block, for the shading and the knob it carries. */
-    position: relative;
-    /* The hinge. The door swings from its left edge, like the mark's does. */
-    transform-origin: left center;
-    width: 100%;
-  }
-
-  /*
-   * The shading that turns a rotation into a swing: the face darkens toward
-   * the hinge as it turns out of the light, which leaves the free edge the
-   * brightest amber on the screen and reads as the door's lit edge standing
-   * against the dark room. Black rather than a token because this is a shadow,
-   * not a colour either theme has an opinion about.
-   */
-  .front-door-leaf::after {
-    background-image: linear-gradient(
-      to left,
-      transparent,
-      oklch(0 0 0 / 0.68)
-    );
-    content: "";
-    inset: 0;
-    opacity: 0;
-    position: absolute;
-  }
-
-  /*
-   * The knob: the page ground punched through the leaf, the inverse of the
-   * mark's amber knob on a dark leaf. Sized and placed as a fraction of the
-   * leaf, so it holds its proportion from the 23rem poster down to the mobile
-   * cursor, and painted under the shading above, because it is on the door
-   * rather than in front of it.
-   */
-  .front-door-knob {
-    aspect-ratio: 1;
-    background-color: var(--background);
-    border-radius: 50%;
-    inset-block-start: 50%;
-    inset-inline-end: 12%;
-    opacity: 0;
-    position: absolute;
-    transform: translateY(-50%) scale(0.4);
-    width: 10%;
-  }
-
-  @keyframes front-door-blink {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-
-  /*
-   * The knob is the affordance, not the motion, so its states sit outside the
-   * reduced-motion query: it appears the moment a pointer or a focus ring
-   * arrives either way, and only the fade is conditional.
-   */
-  .front-door-button:focus-visible .front-door-knob {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-  }
-
-  /* Gated on a real pointer for the same reason `.link-underline` is. */
-  @media (hover: hover) {
-    .front-door-button:hover .front-door-knob {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    /*
-     * A real terminal cadence: a hard step at the half-cycle rather than an
-     * ease, because a cursor that fades is a cursor from a different site.
-     */
-    .front-door-leaf {
-      animation: front-door-blink 1.06s steps(2, jump-none) infinite;
-      transition: transform 280ms ease-out;
-    }
-
-    .front-door-aperture,
-    .front-door-leaf::after {
-      transition: opacity 280ms ease-out;
-    }
-
-    .front-door-knob {
-      transition:
-        opacity 120ms ease-out,
-        transform 120ms ease-out;
-    }
-
-    @media (hover: hover) {
-      /*
-       * The crack, and `DESIGN.md`'s 120ms with it. A sliver of the room shows
-       * through it, because a crack that shows the page behind it is a gap,
-       * not a door standing off its frame.
-       */
-      .front-door-button:hover .front-door-leaf {
-        animation: none;
-        opacity: 1;
-        transform: rotateY(-14deg);
-        transition-duration: 120ms;
-      }
-
-      .front-door-button:hover .front-door-aperture {
-        opacity: 0.6;
-        transition-duration: 120ms;
-      }
-    }
-  }
-
-  /*
-   * The swing. After the hover rules on purpose: the selectors weigh the same,
-   * so source order is what keeps an open door open while the pointer is on
-   * it. Outside the reduced-motion query on purpose too - the open door is a
-   * state, and under reduced motion it simply arrives with no transition.
-   *
-   * It opens towards the reader, the way the site mark's door does
-   * - the mark draws its free edge taller than its hinged edge, which is a
-   * door coming at you - so the leaf's far edge grows rather than shrinks and
-   * the whole footprint of the room is left uncovered behind it.
-   *
-   * The `translateZ` is what pays for that. A door that only rotates towards
-   * the reader is magnified by the perspective divide and hangs over the
-   * poster line and the reveal beneath it; pushing the hinge a little further
-   * back re-centres the leaf on the plane of the page, so the near edge grows
-   * by about as much as the hinge shrinks. What is left is the taper - the far
-   * edge about 35% taller than the hinge - which is the whole tell, plus a
-   * sliver of the lit jamb at the hinge that the leaf would otherwise cover
-   * for the entire life of the animation.
-   *
-   * -60deg rather than further: past about 65 the leaf turns near enough to
-   * edge-on that the face, the shading on it, and the knob all collapse into
-   * a line, and a door you cannot see the front of is just a hinge.
-   */
-  .front-door-button[aria-expanded="true"] .front-door-leaf {
-    animation: none;
-    opacity: 1;
-    transform: translateZ(-0.22em) rotateY(-60deg);
-  }
-
-  .front-door-button[aria-expanded="true"] .front-door-aperture,
-  .front-door-button[aria-expanded="true"] .front-door-leaf::after {
-    opacity: 1;
-  }
-
-  /*
-   * The open leaf's free edge lands at the doorway's midpoint. The wall and
-   * jamb occlude everything behind the projected leaf, so neither the portal
-   * nor its lit rim can leak through the perspective wedges around the hinge.
-   */
-  .front-door-button[aria-expanded="true"] .front-door-aperture {
-    clip-path: inset(0 0 0 50%);
-  }
-
-  .front-door-button[aria-expanded="true"] .front-door-knob {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .front-door-button[aria-expanded="true"] .front-door-leaf,
-    .front-door-button[aria-expanded="true"] .front-door-aperture,
-    .front-door-button[aria-expanded="true"] .front-door-leaf::after {
-      transition-duration: 280ms;
-    }
-  }
-
-  /*
-   * The portal: the room behind the door, and the link through it. Pinned to
-   * the door's exact footprint and out of flow, so mounting it cannot move a
-   * letter of the poster. It carries the room's dark ground, which is what the
-   * reader sees while the shader chunk is still in flight, on a browser that
-   * refused a WebGL context, and in the unlit cells of the dither itself - the
-   * shader draws amber ink on transparency rather than on a background.
-   */
-  .front-door-portal {
-    background-color: var(--front-door-room);
-    /* The open leaf occupies the left half of the projected doorway. */
-    clip-path: inset(0 0 0 50%);
-    inset: 0;
-    overflow: hidden;
-    position: absolute;
-    /* Under the button, which is the door standing in front of the doorway. */
-    z-index: 0;
-  }
-
-  /* Paper's mount absolutely positions its own canvas inside this. */
-  .front-door-portal-shader {
-    height: 100%;
-    width: 100%;
-  }
-
-  @keyframes front-door-portal-open {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  /*
-   * The portal is mounted by the click rather than revealed by it, so it has
-   * no resting state to transition from and needs an animation to arrive with
-   * the swing instead of ahead of it. Same 280ms as the leaf. Under reduced
-   * motion the open door simply is open, portal and all.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    .front-door-portal {
-      animation: front-door-portal-open 280ms ease-out;
-    }
-  }
-
-  /*
-   * Going through the door. The overlay is portalled to `body`, so no
-   * parallax transform can turn its fixed viewport into a local containing
-   * block. Its geometry comes from the clicked aperture: the effect grows
-   * from the exact place the reader chose rather than from the middle of the
-   * screen like a generic page transition.
-   *
-   * The field establishes the portal's dark room, the energy layer enlarges
-   * the doorway's Paper dither, and the dark core catches and overtakes both.
-   * Three pieces, one material idea: an event horizon.
-   */
-  .front-door-transit {
-    --front-door-transit-void: oklch(0.26 0.014 70);
-    contain: strict;
-    inset: 0;
-    isolation: isolate;
-    overflow: hidden;
-    pointer-events: auto;
-    position: fixed;
-    z-index: 100;
-  }
-
-  .dark .front-door-transit {
-    --front-door-transit-void: oklch(0.035 0.004 75);
-  }
-
-  .front-door-transit-field,
-  .front-door-transit-energy,
-  .front-door-transit-core {
-    display: block;
-    pointer-events: none;
-    position: absolute;
-  }
-
-  .front-door-transit-field {
-    background-color: var(--front-door-transit-void);
-    clip-path: circle(
-      var(--front-door-transit-radius) at var(--front-door-transit-x)
-        var(--front-door-transit-y)
-    );
-    inset: 0;
-    z-index: 0;
-  }
-
-  .front-door-transit-energy,
-  .front-door-transit-core {
-    aspect-ratio: 1;
-    border-radius: 50%;
-    height: calc(var(--front-door-transit-radius) * 2);
-    inset-block-start: var(--front-door-transit-y);
-    inset-inline-start: var(--front-door-transit-x);
-    translate: -50% -50%;
-    width: calc(var(--front-door-transit-radius) * 2);
-  }
-
-  .front-door-transit-energy {
-    box-shadow: inset 0 0 5rem var(--front-door-transit-void);
-    opacity: 0;
-    overflow: hidden;
-    scale: 1.02;
-    z-index: 1;
-  }
-
-  /* The doorway's Paper dither, now filling the event-horizon disc. */
-  .front-door-transit-shader {
-    height: 100%;
-    width: 100%;
-  }
-
-  .front-door-transit-core {
-    background-color: var(--front-door-transit-void);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--signal) 92%, transparent),
-      0 0 4rem color-mix(in oklab, var(--signal) 48%, transparent);
-    scale: 1.03;
-    z-index: 2;
-  }
-
-  @keyframes front-door-transit-lifetime {
-    from {
-      opacity: 0.999;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes front-door-transit-reveal {
-    from {
-      clip-path: circle(
-        0 at var(--front-door-transit-x) var(--front-door-transit-y)
-      );
-    }
-    to {
-      clip-path: circle(
-        var(--front-door-transit-radius) at var(--front-door-transit-x)
-          var(--front-door-transit-y)
-      );
-    }
-  }
-
-  @keyframes front-door-transit-energy {
-    0% {
-      opacity: 0;
-      rotate: 0deg;
-      scale: var(--front-door-transit-start-scale);
-    }
-    14% {
-      opacity: 1;
-    }
-    72% {
-      opacity: 0.92;
-    }
-    100% {
-      opacity: 0;
-      rotate: 105deg;
-      scale: 1.02;
-    }
-  }
-
-  @keyframes front-door-transit-core {
-    0%,
-    18% {
-      scale: calc(var(--front-door-transit-start-scale) * 0.34);
-    }
-    44% {
-      scale: calc(var(--front-door-transit-start-scale) * 0.72);
-    }
-    100% {
-      scale: 1.03;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .front-door-transit {
-      animation: front-door-transit-lifetime 760ms linear both;
-    }
-
-    .front-door-transit-field {
-      animation: front-door-transit-reveal 720ms cubic-bezier(0.16, 1, 0.3, 1)
-        both;
-    }
-
-    .front-door-transit-energy {
-      animation: front-door-transit-energy 720ms cubic-bezier(0.16, 1, 0.3, 1)
-        both;
-    }
-
-    .front-door-transit-core {
-      animation: front-door-transit-core 760ms cubic-bezier(0.7, 0, 0.84, 0)
-        both;
-    }
-  }
-
-  /*
-   * The caption names the destination while the reader is pointing at the
-   * portal. The open leaf swings towards the reader and overhangs the closed
-   * footprint, so the caption's offset scales with the poster type and stays
-   * just beyond that projected edge at every viewport.
-   *
-   * `0.08em` clears the open leaf's small perspective overhang and keeps the
-   * caption optically tied to the door. The `rem` on top of it is the
-   * caption's own gap, which belongs to the caption's type rather than the
-   * poster's.
-   *
-   * The rail carries the offset rather than the caption, because `top`
-   * resolves `em` against the element it is declared on and the caption
-   * restates its type at 12px - where `0.08em` is less than one pixel rather
-   * than the poster-scale clearance the door needs. The rail sets no type, so
-   * it is still reading the display size. `max-content` because the door is
-   * half an em wide and anything shrink-to-fit inside it would be shredded.
-   *
-   * Absolutely positioned, so appearing costs no layout anywhere.
-   */
-  .front-door-caption-rail {
-    /*
-     * Flex rather than inline flow: the rail is still reading the poster's
-     * font size, so an inline formatting context here would lay the caption
-     * out on the baseline of a 368px strut and drop it most of a line further
-     * down the page. A flex item has no strut to sit on.
-     */
-    display: flex;
-    inset-inline-end: 0;
-    position: absolute;
-    top: calc(100% + 0.08em + 0.25rem);
-    width: max-content;
-  }
-
-  .front-door-caption {
-    opacity: 0;
-    text-shadow: 0 0 22px color-mix(in oklab, var(--signal) 35%, transparent);
-  }
-
-  /*
-   * `.link-underline` draws itself on its own hover, and this is drawn on
-   * another element's, so the rule it would have applied is restated here. It
-   * is the same gradient, the same 1.5px, and the same 120ms.
-   */
-  .front-door-portal:focus-visible
-    ~ .front-door-caption-rail
-    .front-door-caption {
-    background-size: 100% 1.5px;
-    opacity: 1;
-  }
-
-  /* Gated on a real pointer for the same reason `.link-underline` is. */
-  @media (hover: hover) {
-    .front-door-portal:hover ~ .front-door-caption-rail .front-door-caption {
-      background-size: 100% 1.5px;
-      opacity: 1;
     }
   }
 
@@ -1195,13 +859,9 @@
 
   /* Dense UI screenshots earn more width than the prose that explains them. */
   .prose > .post-figure {
-    width: min(56rem, calc(100vw - 2.5rem));
-  }
-
-  @media (min-width: 40rem) {
-    .prose > .post-figure {
-      width: min(56rem, calc(100vw - 4rem));
-    }
+    --figure-width: min(56rem, 88vw);
+    width: var(--figure-width);
+    margin-inline: calc((100% - var(--figure-width)) / 2);
   }
 
   .prose p picture {
@@ -2032,18 +1692,6 @@
   }
 
   /*
-   * After `.link-underline` rather than beside it, because the front door's
-   * caption wears that class and needs its own `transition` to win: these
-   * blocks are outside `@layer components`, so a layered rule on the caption
-   * would lose to the unlayered one above no matter how specific it was.
-   */
-  .front-door-caption {
-    transition:
-      background-size 120ms ease-out,
-      opacity 120ms ease-out;
-  }
-
-  /*
    * Both reader-triggered: a disclosure the reader opened, and the label on a
    * control the reader clicked. Neither exists until an action causes it.
    */
@@ -2081,8 +1729,7 @@
   }
 
   .link-underline,
-  .link-underline-resting,
-  .front-door-caption {
+  .link-underline-resting {
     transition: none;
   }
 

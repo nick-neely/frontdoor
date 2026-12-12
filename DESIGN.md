@@ -1,55 +1,52 @@
-# Design
+# Prairie
 
-The site is typography-driven, dark by default, and confident rather than decorated. Personality comes from type scale, a single accent, and restraint everywhere else. The closest reference is daverupert.com; rauno.me is an explicit non-goal, because selling visual craft is not the differentiator here.
-
-## Tokens
-
-Semantic colours live in `src/styles.css`. Component interfaces never encode a colour.
-
-- **Background**: warm off-black, not pure black. Light theme is a warm off-white, not pure white.
-- **Accent**: signal amber `#F5A524`, used only for link underlines, status dots, hover and focus states, code highlighting, text selection, and the scrollbar hinge. One accent, used sparingly, is the whole colour story.
-- **Type**: Bricolage Grotesque Variable for the display moment, Hanken Grotesk Variable for prose, JetBrains Mono Variable for navigation, dates, status tags, and metadata. All self-hosted and subset to latin.
-- **Theme**: dark by default with a light toggle. Both are first-class; neither is an afterthought.
-
-Monospace is a deliberate signal, not decoration. It carries the developer-tool heritage and is the reason the site needs no other reference to the terminal résumé it replaced.
+A visitor meets Nick before anything else. In one breath he says where he lives, what he does, and the question he is working on. Someone who came for a Post can go straight to Writing. Someone who lingers might notice the cat looking through a door in an Iowa field.
 
 ## The front door
 
-The project codename is visible identity. The site mark is an ajar door leaking accent amber, and the hero's blinking block cursor doubles as that door: one amber rectangle that blinks at terminal cadence until the reader opens it. Opening it reveals a dithered amber portal, and the portal itself links to the `frontdoor` source repository, closing the metaphorical loop; a mono caption says “View the source.” only when the reader hovers or focuses the portal. The metaphor also carries the copy voice where it fits naturally: the 404 page is a wrong door. The door never gates anything; every page reads completely without touching it.
+Keep the outside ordinary enough for the view through the crack to feel impossible. The fields, trees and buildings belong to an engraved Iowa sunset. The gap in the door reveals a firefly and a winding road made of stars. Save the floating island and the farmhouse for the bend in that road.
+
+- Keep the greeting, one short paragraph, writing and contact together. Work and Projects are available through ordinary links. Leave the evidence on those pages.
+- Use the field as the right side of the composition on wide screens. Fade its edges into the page. Leave enough quiet ground behind the greeting that it can be read without a text panel.
+- On a phone, the introduction and links come first. The print fills the width below them. The reader can scroll straight through it.
+- The Night Watch mark is an amber arch, a cat and a single star. The handwritten name is part of the signature. The mark also works alone at favicon size.
+- The door is optional. Site navigation, reading, contact and subscriptions work independently of the scene. Keep a visible way back outside and return focus to the handle.
+
+## Type and colour
+
+The page starts in the dark theme. The reader can switch themes from the footer. The illustration keeps its dusk colours in daylight. Check the fade, the invitation and the arrow against both grounds.
+
+| Role | Treatment |
+| --- | --- |
+| Page | Warm black `#0e0b08` or warm white `#f8f7f3`. Use the theme tokens in `src/styles.css`. |
+| Signal | Amber `#f5a524` on dark. Use the darker `--signal` on light for text, underlines and focus. |
+| Display | Petrona, with close spacing. In the greeting only Nick's name takes italic and amber. |
+| Voice | Hanken Grotesk for reading, navigation and controls. Keep the home paragraph conversational and short. |
+| Hand | Caveat for the signature and the invitation beside the door. |
+| Technical detail | JetBrains Mono for code, dates and metadata. |
+
+## Beyond the threshold
+
+A firefly chooses where to gather light, which lamp to tend and when to change course. The train responds to the same lamps. A visitor can send a gust, follow an individual, or simply watch the crew work. Preserve the ability to see a decision and its consequences. Leave the explanation of agentic software engineering to Nick's writing.
+
+The print, hinge and live portal share a projection. A visitor who drags the door should see around it. Crossing the sill follows the same light into the same world. Keep the camera continuous on the way out too, even when the trip is interrupted.
+
+## Reading and finding things
+
+The other pages carry the same signature, type and colour. Small ink drawings give each of the primary destinations a local detail. The book, the cat watching a light and the laptop with coffee belong beside their headings. Keep the immersive scene on Home.
+
+Give prose a comfortable measure and let wide figures and code use more room when needed. Preserve heading links, captions, keyboard access to copy controls and visible focus. Keep technical labels quiet. Shared UI primitives live in `src/components/ui`. Error pages use the same shell and offer a way back.
 
 ## Motion doctrine
 
-**Motion only ever confirms an action the reader took. Nothing moves because it scrolled into view.**
+**Motion confirms an action the reader took. Nothing moves because it scrolled into view.**
 
-That single rule is the line between intriguing and generic. Sites that animate on arrival read as templates; sites that animate on interaction read as craft.
+The first view is a still print. Interest can warm the scene without playing it. A hover or focus can move the invitation slightly. A drag moves the hinge. Activation opens the door. Only inside that invitation can the inhabitants move on their own. Sound starts off and stops on exit.
 
-### Permitted, and this is the complete list
+Route changes, a shared Post title, a link underline, a copy confirmation, a Uses popover and a successful subscription can all give short feedback. Keep the reading surface still. Avoid scroll effects, automatic entrances and cursor followers.
 
-- Hover underline draw, about 120ms, in accent amber.
-- The hero cursor blink, about 1.06s, an actual terminal cadence rather than a CSS default.
-- The front-door cursor opening and closing, strictly reader-triggered: a hover crack of about 120ms and a click swing that reveals the doorway. Under reduced motion the open state swaps in instantly with no transition, and the hover crack does not run at all.
-- The portal dither inside the opened door: an ambient amber-on-dark dither swirl that exists only after the reader opens the door, in the doorway's small area, on the blink's precedent of sanctioned ambient motion. Its code loads only on first open, and under reduced motion the dither renders static.
-- Portal traversal after the reader activates its link: the doorway becomes an event horizon at the click point, amber energy expands through the viewport, and a dark core overtakes it before navigation. This is the one deliberately intricate transition on the site, lasts under 800ms, and exists because the reader explicitly chose to go through the door. Modified clicks keep their native behavior, and reduced motion navigates immediately without the transition.
-- Route-change view transitions, about 150ms, with a shared-element transition on a post title. This is the one place motion explains where the page went.
-- `focus-visible` rings.
-- One state transition on newsletter subscribe success.
-- The default stack's blurbs on `/uses`: a name on the spec sheet opens a popover holding a sentence on why that one, at about 100ms with a small fade and scale. It is on the same footing as the hover underline -- the reader hovered, focused, or tapped a name, and something appeared because they did. The sheet answers what; this answers why, and only while it is being asked.
+Respect reduced motion from the first frame. Cut directly between views, keep the landscape still, and offer manual steps through the simulation. Pause and resume are available in the moving world. Without WebGL, keep the same door and a keyboard-accessible panorama of constellations. Without JavaScript, keep the illustration and every ordinary link.
 
-### Banned
+## Before shipping a change
 
-Scroll-triggered fade-up-stagger on section entry, cursor followers and trails, gradient mesh blobs, animated gradient text, letter-by-letter typing effects, scroll hijacking, count-up number animations, card tilt on hover, and gratuitous backdrop blur.
-
-### Parallax
-
-Permitted only as a bounded exception: a non-textual layer, at most 20% differential, transform-only, over a bounded scroll range. The cap began at 8% and was raised deliberately after that rendered the effect invisible; 20% is the ceiling, not the target. Anything the reader has to read stays fixed to the page. It ships behind a flag and is judged with eyes, not in a specification. If it reads cheap, it is deleted, and nothing else depends on it.
-
-### Always
-
-Every animation sits behind `prefers-reduced-motion`, and no animation is load-bearing for comprehension.
-
-## Baseline
-
-- Shared UI primitives live in `src/components/ui` and stay compatible with the shadcn CLI.
-- Clear reading widths, restrained borders, one elevation level.
-- Focus states, keyboard navigation, and responsive composition are requirements, not polish.
-- Not-found and error states keep the shared shell and offer an obvious way back.
+Read the introduction at phone, tablet and desktop widths in both themes. Try the door on a cold connection. Open, interrupt, drag, step through a repair and return. Try changing routes and coming back. Check Writing with the development fixture and make sure the print and the 3D assets still load separately. The model sources and export instructions live in [assets/prairie](assets/prairie/README.md).

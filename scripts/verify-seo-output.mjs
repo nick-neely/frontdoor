@@ -124,18 +124,42 @@ assert.equal(
 );
 
 const homeHtml = readFileSync(htmlOutputPath("/"), "utf-8");
-assert.ok(
-  visibleText(homeHtml).length >= 500,
-  "/: homepage must contain at least 500 visible characters"
+// The entire introduction and all primary destinations work before
+// hydration. Copy length and section counts belonged to the old feed.
+const introduction = visibleText(homeHtml);
+assert.equal(countMatches(homeHtml, /<h1\b/gu), 1);
+assert.match(introduction, /Hey, I’m Nick\./u);
+assert.match(introduction, /I’m a software engineer in Iowa\./u);
+assert.match(introduction, /coding agents and still understand the system/u);
+for (const href of [
+  "/writing",
+  "/about",
+  "/uses",
+  "/projects",
+  "/work",
+  siteConfig.links.contact,
+  siteConfig.links.rss,
+]) {
+  assert.ok(
+    homeHtml.includes(`href="${href}"`),
+    `Home must link directly to ${href}`
+  );
+}
+assert.doesNotMatch(
+  homeHtml,
+  /(?:src|href)="[^"]*(?:miniature-|door-[^"]+\.js|farm\.glb|threshold\.bin)/u
 );
-assert.ok(
-  countMatches(homeHtml, /<h2\b/gu) >= 2,
-  "/: server-rendered outline must have at least two second-level headings"
-);
-assert.ok(
-  countMatches(homeHtml, /<h3\b/gu) >= 3,
-  "/: server-rendered outline must expose the primary destinations"
-);
+assert.match(homeHtml, /<img\b[^>]*id="print"/u);
+
+// Both optional downloads must survive the production build. A successful
+// HTML response for a missing model is still a broken doorway.
+const farm = readFileSync(".output/public/prairie/farm.glb");
+assert.equal(farm.toString("ascii", 0, 4), "glTF");
+assert.equal(farm.readUInt32LE(8), farm.length);
+const threshold = readFileSync(".output/public/prairie/threshold.bin");
+const vertexCount = threshold.readUInt32LE(0);
+const faceBytes = threshold.length - 4 - vertexCount * 8;
+assert.ok(vertexCount > 0 && faceBytes > 0 && faceBytes % 6 === 0);
 
 for (const routePath of ["/about", "/contact", "/privacy"]) {
   const html = readFileSync(htmlOutputPath(routePath), "utf-8");
@@ -294,12 +318,13 @@ for (const page of projectPages) {
   );
 }
 
-// The GitHub activity read is server-only: the module carries the `.server`
-// suffix, the token it reads lives in the environment, and the home route
-// reaches it through a server function. Any of these strings in a client chunk
-// would mean that arrangement quietly stopped holding.
+// Check the active newsletter boundary and guard against accidentally
+// bringing the retired GitHub activity endpoint back into browser code.
 const serverOnlyStrings = [
-  "github-activity.server",
+  "NEWSLETTER_SIGNING_SECRET",
+  "RESEND_API_KEY",
+  "RESEND_AUDIENCE_ID",
+  "newsletter.server",
   "GITHUB_ACTIVITY_TOKEN",
   "api.github.com/users",
 ];

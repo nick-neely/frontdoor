@@ -192,10 +192,10 @@ function WritingPage() {
 
   return (
     <main className="flex-1" id="main-content">
-      <article className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+      <article className="site-page">
         <header className="max-w-2xl">
           <h1
-            className="font-display text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl"
+            className="font-display text-4xl leading-[1.08] font-medium tracking-[-0.035em] text-balance sm:text-6xl"
             style={{ viewTransitionName: postTitleTransitionName(entry) }}
           >
             {entry.title}

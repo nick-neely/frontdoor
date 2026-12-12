@@ -12,8 +12,6 @@ import { z } from "zod";
  * authenticates as nobody is worse than a crash.
  */
 const environmentSchema = z.object({
-  /** Fine-grained token used to read GitHub activity for the home page. */
-  GITHUB_ACTIVITY_TOKEN: z.string().min(1).optional(),
   /** Signing key for newsletter confirmation links. Rotating it invalidates every link in flight. */
   NEWSLETTER_SIGNING_SECRET: z.string().min(32).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),

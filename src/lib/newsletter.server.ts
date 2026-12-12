@@ -71,8 +71,7 @@ function credentials(): NewsletterCredentials | null {
   } catch {
     // `env()` throws on a malformed value, and `.env.example` ships all three
     // of these as empty strings - which the schema rejects rather than reads
-    // as absent. `github-activity.server.ts` meets the same wall for the same
-    // reason. Unset, empty, and unusable are one situation to a reader who
+    // as absent. Unset, empty, and unusable are one situation to a reader who
     // just typed their address, and "not configured yet" is the true thing to
     // say about all three.
     return null;

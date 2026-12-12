@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { NewsletterCapture } from "@/components/newsletter-capture.tsx";
+import { SiteHeading } from "@/components/site-heading.tsx";
 import {
   createGraph,
   createSeoHead,
@@ -54,7 +55,7 @@ function RowTitle({
   heading: RowHeading;
 }) {
   return (
-    <Heading className="font-display text-2xl font-semibold tracking-tight">
+    <Heading className="font-display text-2xl font-medium tracking-tight sm:text-3xl">
       <Link
         className="link-underline"
         params={{ slug: entry.slug }}
@@ -80,7 +81,7 @@ function PostRow({
     <li className={rowClassName}>
       <RowTitle entry={post} heading={heading} />
       <p className="mt-2 leading-7 text-muted-foreground">{post.description}</p>
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px] text-muted-foreground">
+      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-(--quiet)">
         <time dateTime={post.published}>{formatPostDate(post.published)}</time>
         <span aria-hidden="true" className="text-border">
           ·
@@ -167,15 +168,14 @@ function WritingPage() {
 
   return (
     <main className="flex-1" id="main-content">
-      <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          Writing
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-          Product engineering, practical AI, and building in public.
+      <section className="site-page">
+        <SiteHeading title="Writing" />
+        <p className="site-lead">
+          Things I’ve learned building software, lately with a coding agent at
+          the other end of the terminal.
         </p>
         {posts.length === 0 && notes.length === 0 ? (
-          <p className="mt-16 font-mono text-[13px] text-muted-foreground">
+          <p className="mt-16 text-base text-(--quiet)">
             Nothing published yet.
           </p>
         ) : null}

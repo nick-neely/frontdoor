@@ -1,5 +1,9 @@
 * text=auto eol=lf
 
+*.blend binary
+*.glb binary
+*.bin binary
+*.webp binary
 *.ico binary
 *.png binary
 *.ttf binary

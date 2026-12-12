@@ -314,19 +314,13 @@ else
   NEWSLETTER_SIGNING_SECRET=$(_existing NEWSLETTER_SIGNING_SECRET)
   say "Keeping the NEWSLETTER_SIGNING_SECRET already in .env."
 fi
-open_url "https://github.com/settings/tokens"
-step "Create a token that authenticates as nick-neely with repo read access."
-warn "Private pushes only show up if the token is YOUR user's token - and the"
-warn "site only ever renders 'a private repo', never a name."
-ask_secret GITHUB_ACTIVITY_TOKEN "Paste GITHUB_ACTIVITY_TOKEN:"
 write_env RESEND_API_KEY "$RESEND_API_KEY"
 write_env RESEND_AUDIENCE_ID "$RESEND_AUDIENCE_ID"
 write_env NEWSLETTER_SIGNING_SECRET "$NEWSLETTER_SIGNING_SECRET"
-write_env GITHUB_ACTIVITY_TOKEN "$GITHUB_ACTIVITY_TOKEN"
 open_url "https://vercel.com/dashboard"
-step "Now paste all four into the NEW project → Settings → Environment"
+step "Now paste all three into the NEW project → Settings → Environment"
 step "Variables → Production, then redeploy so they take effect."
-pause "All four set in Vercel and redeployed? Press Enter."
+pause "All three set in Vercel and redeployed? Press Enter."
 
 # ── 8 · Verify the web surface ────────────────────────────────────────────
 stage "Verify the launched site"

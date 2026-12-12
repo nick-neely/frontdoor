@@ -1,6 +1,6 @@
 # nickneely.dev
 
-The personal brand site for Nick Neely: one canonical hub that consolidates consulting, shipped work, and writing under a single identity. Language here is deliberately narrower than the code that implements it, so that a page, a route, a frontmatter field, and an issue title all use the same word for the same thing.
+Nick Neely's personal site brings together his writing, interests and work. Use these words consistently across pages, routes, frontmatter and issues.
 
 ## Language
 
@@ -14,7 +14,7 @@ The personal brand site for Nick Neely: one canonical hub that consolidates cons
 
 **Neely Solutions**: The separate business brand serving local and small-business clients. It is linked from this site and never co-headlined on it. _Avoid_: the agency, my company, NS
 
-**Now Line**: The strip beneath the bio stating current context: what Nick is building, where he consults, and where he lives. A live push, when there is one, hangs on the next line rather than extending the sentence. _Avoid_: status, tagline, bio line
+**Prairie** is the optional world behind the front door on Home. A visitor can meet Nick and use every part of the site without opening the door.
 
 ### Things that were built
 
@@ -39,8 +39,6 @@ The personal brand site for Nick Neely: one canonical hub that consolidates cons
 **Tag**: A free-form secondary label on a Post. Tags organize; only a Pillar classifies. _Avoid_: keyword, label
 
 ### Shared surfaces
-
-**Update**: A dated, linkable thing that happened: a published Post or a Project milestone. Updates from every source merge into one feed on the home page. _Avoid_: news, activity, changelog, feed item
 
 **Subscriber**: A person who asked for the newsletter and confirmed that request by email. Someone who submitted the form but has not confirmed is not a Subscriber. _Avoid_: user, member, lead, contact
 

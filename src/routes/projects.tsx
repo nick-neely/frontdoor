@@ -35,12 +35,10 @@ export const Route = createFileRoute("/projects")({
 function ProjectsPage() {
   return (
     <main className="flex-1" id="main-content">
-      <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-          Projects
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-          Everything shipped, with an honest status against each one.
+      <section className="site-page max-w-5xl">
+        <h1 className="site-title">Projects</h1>
+        <p className="site-lead">
+          A few things I’ve built and where you can find them.
         </p>
         <ul className="mt-14 border-t">
           {projects.map((project) => (
