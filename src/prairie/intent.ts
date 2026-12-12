@@ -1,16 +1,23 @@
-interface Door {
-  open: () => void;
+interface Hinge {
+  nudge: () => void;
   preview: (distance: number) => void;
   release: () => void;
 }
 
-type Prepare = (box: HTMLElement, signal: AbortSignal) => Promise<Door>;
+type Door = Pick<Hinge, "preview" | "release"> & { open: () => void };
+type Prepare = (
+  box: HTMLElement,
+  signal: AbortSignal,
+  onHinge: (hinge: Hinge) => void
+) => Promise<Door>;
 
-const loadDoor: Prepare = async (box, signal) => {
+const loadDoor: Prepare = async (box, signal, onHinge) => {
   const { mountDoor } = await import("./door.js");
   signal.throwIfAborted();
-  return await mountDoor(box, signal);
+  return await mountDoor(box, signal, onHinge);
 };
+
+const dragThreshold = 8;
 
 /**
  * Start the import only on interest, but remember a tap or drag made before
@@ -26,10 +33,19 @@ export function connectDoor(
   const { signal } = controller;
   const invitation = handle.querySelector(".door-invitation");
   let door: Door | undefined;
+  let hinge: Hinge | undefined;
   let loading = false;
   let enter = false;
   let hover: number | undefined;
-  let drag: { id: number; start: number; distance: number } | undefined;
+  let drag:
+    | {
+        id: number;
+        moved: boolean;
+        start: number;
+        y: number;
+        distance?: number;
+      }
+    | undefined;
 
   function announce(message: string) {
     if (invitation) {
@@ -41,6 +57,7 @@ export function connectDoor(
   function cancel() {
     if (enter) {
       enter = false;
+      hinge?.release();
       announce("Open the door");
     }
   }
@@ -50,23 +67,38 @@ export function connectDoor(
     door?.open();
   }
 
+  function onHinge(ready: Hinge) {
+    if (signal.aborted || door) {
+      return;
+    }
+    hinge = ready;
+    if (enter) {
+      hinge.nudge();
+    } else if (drag?.distance !== undefined) {
+      hinge.preview(drag.distance);
+    }
+  }
+
   async function warm() {
     if (loading || door || signal.aborted) {
       return;
     }
     loading = true;
     try {
-      const prepared = await prepare(box, signal);
+      const prepared = await prepare(box, signal, onHinge);
       if (signal.aborted) {
         return;
       }
+      hinge = undefined;
       door = prepared;
       if (enter) {
         open();
-      } else if (drag) {
+      } else if (drag?.distance !== undefined) {
         door.preview(drag.distance);
       }
     } catch {
+      hinge?.release();
+      hinge = undefined;
       if (enter && !signal.aborted) {
         enter = false;
         announce("Try the door again");
@@ -81,7 +113,11 @@ export function connectDoor(
       open();
       return;
     }
+    if (enter) {
+      return;
+    }
     enter = true;
+    hinge?.nudge();
     announce("Opening…");
     void warm();
   }
@@ -116,19 +152,44 @@ export function connectDoor(
       if (!event.isPrimary || event.button !== 0) {
         return;
       }
-      void warm();
+      cancel();
+      if (event.pointerType !== "touch") {
+        void warm();
+      }
       handle.setPointerCapture(event.pointerId);
-      drag = { distance: 0, id: event.pointerId, start: event.clientX };
+      drag = {
+        id: event.pointerId,
+        moved: false,
+        start: event.clientX,
+        y: event.clientY,
+      };
     },
     { signal }
   );
   handle.addEventListener(
     "pointermove",
     (event) => {
-      if (drag?.id === event.pointerId) {
-        drag.distance = event.clientX - drag.start;
-        door?.preview(drag.distance);
+      if (drag?.id !== event.pointerId) {
+        return;
       }
+      const distance = event.clientX - drag.start;
+      const vertical = Math.abs(event.clientY - drag.y);
+      drag.moved ||= Math.max(Math.abs(distance), vertical) >= dragThreshold;
+      if (event.pointerType === "touch" && drag.distance === undefined) {
+        if (!drag.moved) {
+          return;
+        }
+        if (vertical > Math.abs(distance)) {
+          drag = undefined;
+          return;
+        }
+        void warm();
+      }
+      if (distance === 0 && drag.distance === undefined) {
+        return;
+      }
+      drag.distance = distance;
+      (door ?? hinge)?.preview(distance);
     },
     { signal }
   );
@@ -139,21 +200,26 @@ export function connectDoor(
         return;
       }
       const distance = event.clientX - drag.start;
+      const tap =
+        !drag.moved &&
+        Math.max(Math.abs(distance), Math.abs(event.clientY - drag.y)) <
+          dragThreshold;
+      const previewed = drag.distance !== undefined;
       drag = undefined;
-      if (Math.abs(distance) < 8 || distance > box.clientWidth * 0.057) {
+      if (tap || distance > box.clientWidth * 0.057) {
         activate();
-      } else {
-        door?.release();
+      } else if (previewed) {
+        (door ?? hinge)?.release();
       }
     },
     { signal }
   );
   handle.addEventListener(
     "lostpointercapture",
-    () => {
-      if (drag) {
+    (event) => {
+      if (drag?.id === event.pointerId) {
         drag = undefined;
-        door?.release();
+        (door ?? hinge)?.release();
       }
     },
     { signal }

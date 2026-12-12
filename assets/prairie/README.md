@@ -11,6 +11,8 @@ blender --background --factory-startup assets/prairie/farm.blend --python-exit-c
 
 The threshold export bakes evaluated geometry in millimetres and records material and hinge membership per vertex. Preserve the material names and the pivot named `Pivot • swing on Z`. The same cat geometry appears at the threshold, in the loft and in the stars. Preserve the farmhouse's `FarmRoof` group so the room can open.
 
+The production build makes lossless `.deflate` copies of both exports. Development and browsers without streaming decompression use the originals.
+
 ## The first frame
 
 `src/prairie/iowa.webp` and its smaller companion are the exterior print. The two transparent `threshold` images contain the still projection of the door, spill, cat and view through the crack. Keep the print independent of WebGL and the models. The centre is at 60.5% of the scene width on desktop and 53.7% on mobile. The square overlay is always one scene height tall.
@@ -24,6 +26,12 @@ bash scripts/render-brand.sh
 ```
 
 The brand script uses ImageMagick 7, the installed Fontsource faces and the checked-in Night Watch SVG to rebuild the social card and icons.
+
+`src/prairie/crossing.webp` shows the full opening behind the moving hinge while the island loads. Refresh it after changing the approach. Use a 1200 by 1200 viewport at device scale 1 with hardware WebGL. Set `#box` to 1200 by 1200 before focusing the handle. Once the scene is ready, add `live` to `#scene` and hide the layers above `#isle`. Capture that canvas at its displayed size and encode the aperture from the capture.
+
+```sh
+magick isle.png -crop 366x730+543+200 +repage -quality 92 src/prairie/crossing.webp
+```
 
 ## Runtime map
 
